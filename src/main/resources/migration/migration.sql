@@ -15,7 +15,7 @@ CREATE TABLE users
 
 CREATE TABLE subscriptions
 (
-    id                   INTEGER  not null primary key autoincrement,
+    subscriptionId                   INTEGER  not null primary key autoincrement,
     subscriptionType     VARCHAR(255) NOT NULL CHECK (subscriptionType IN ('Individual User', 'Small Businesses', 'Government & Large Organisations')),
     subscriptionPlan     VARCHAR(255) NOT NULL,
     hours                INTEGER NOT NULL,
