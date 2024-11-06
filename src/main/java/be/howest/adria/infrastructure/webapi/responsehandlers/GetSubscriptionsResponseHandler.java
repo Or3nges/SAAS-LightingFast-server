@@ -7,8 +7,9 @@ import be.howest.adria.infrastructure.webapi.shared.ResponseHandler;
 import io.vertx.ext.web.RoutingContext;
 
 import java.util.List;
+import java.util.Map;
 
-public class GetSubscriptionsResponseHandler implements ResponseHandler<List<Subscription>> {
+public class GetSubscriptionsResponseHandler implements ResponseHandler<Map<String, List<Subscription>>> {
 
     private final RoutingContext ctx;
 
@@ -18,7 +19,7 @@ public class GetSubscriptionsResponseHandler implements ResponseHandler<List<Sub
 
 
     @Override
-    public void handle(List<Subscription> data) {
+    public void handle(Map<String, List<Subscription>> data) {
         ApiResult.ok(ctx, data);
     }
 }
