@@ -1,5 +1,6 @@
 package be.howest.adria.infrastructure.webapi.shared;
 
+import io.vertx.core.http.HttpClientRequest;
 import io.vertx.core.json.JsonObject;
 import io.vertx.ext.web.RoutingContext;
 import io.vertx.openapi.validation.RequestParameter;
@@ -26,4 +27,6 @@ public class Request {
     public Map<String, RequestParameter> queryParam() {
         return validatedRequest.getQuery();
     }
+
+
 }

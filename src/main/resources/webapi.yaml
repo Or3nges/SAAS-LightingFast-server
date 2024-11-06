@@ -65,5 +65,108 @@ paths:
           description: Invalid input or missing required fields
         "500":
           description: Internal server error
-        
+
+
+  /api/GetAllSubscriptions:
+    get:
+      operationId: GetAllSubscriptions
+      summary: Get all subscriptions
+      parameters:
+        - name: subscriptionType
+          in: query
+          description: Filter by subscription type
+          required: false
+          schema:
+            type: string
+        - name: subscriptionPlan
+          in: query
+          description: Filter by subscription plan
+          required: false
+          schema:
+            type: string
+        - name: hours
+          in: query
+          description: Filter by number of hours
+          required: false
+          schema:
+            type: integer
+        - name: range
+          in: query
+          description: Filter by range
+          required: false
+          schema:
+            type: integer
+        - name: intensity
+          in: query
+          description: Filter by intensity level
+          required: false
+          schema:
+            type: string
+        - name: subscriptionSupport
+          in: query
+          description: Filter by support type
+          required: false
+          schema:
+              type: string
+        - name: price
+          in: query
+          description: Filter by price
+          required: false
+          schema:
+            type: number
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Subscription'
 # Make sure to create schema components for the response and request body
+components:
+  schemas:
+    Subscription:
+      type: object
+      properties:
+        subscriptionId:
+          type: integer
+          format: int64
+          description: Unique identifier for the subscription
+        subscriptionType:
+          type: string
+          description: Type of the subscription plan
+        subscriptionPlan:
+          type: string
+          description: Name of the subscription plan
+        hours:
+          type: integer
+          description: Number of hours included in the subscription
+        range:
+          type: integer
+          description: Range of the subscription
+        intensity:
+          type: string
+          description: Intensity level of the subscription
+        extraInformation:
+          type: string
+          description: Additional information about the subscription
+        requestInformation:
+          type: string
+          description: Information about the request
+        subscriptionSupport:
+          type: string
+          description: Type of support included in the subscription
+        price:
+          type: number
+          format: float
+          description: Price of the subscription plan
+      required:
+        - subscriptionId
+        - subscriptionType
+        - subscriptionPlan
+        - hours
+        - range
+        - intensity
+        - subscriptionSupport
+        - price

@@ -1,11 +1,18 @@
 package be.howest.adria.main.factories;
 
+import be.howest.adria.application.contracts.repositories.SubscriptionRepository;
+import be.howest.adria.application.taskly.GetAllSubscriptions;
+import be.howest.adria.infrastructure.persistence.repositories.SqliteGetAllSubscriptions;
 import be.howest.adria.infrastructure.shared.contracts.Controller;
+import be.howest.adria.infrastructure.webapi.controllers.GetAllSubscriptionController;
+import be.howest.adria.infrastructure.webapi.presenters.GetAllSubscriptionsPresenter;
+import be.howest.adria.infrastructure.webapi.responsehandlers.GetSubscriptionsResponseHandler;
 import be.howest.adria.infrastructure.webapi.shared.Request;
 import io.vertx.ext.web.RoutingContext;
 
 public class WebApiControllerFactory {
     private static final WebApiControllerFactory instance = new WebApiControllerFactory();
+    private final SubscriptionRepository subscriptionRepository = SqliteGetAllSubscriptions.instance();
 
     public static WebApiControllerFactory instance() {
         return instance;
@@ -17,10 +24,17 @@ public class WebApiControllerFactory {
     public Controller<Request> createController(String operationId, RoutingContext ctx) {
         // This sonar smell will go away when you implement multiple controllers.
         switch (operationId) {
-            case "myOperationIdinWebapi.yaml":
-                // build and return the controller
+            case "GetAllSubscriptions":
+                return createGetAllSubscriptionsController(ctx);
             default:
                 throw new IllegalArgumentException("Unknown operationId: " + operationId);
         }
+    }
+
+    private Controller<Request> createGetAllSubscriptionsController(RoutingContext ctx) {
+        GetSubscriptionsResponseHandler responseHandler = new GetSubscriptionsResponseHandler(ctx);
+        GetAllSubscriptionsPresenter outputPort = new GetAllSubscriptionsPresenter(responseHandler);
+        GetAllSubscriptions useCase = new GetAllSubscriptions(subscriptionRepository, outputPort);
+        return new GetAllSubscriptionController(useCase);
     }
 }

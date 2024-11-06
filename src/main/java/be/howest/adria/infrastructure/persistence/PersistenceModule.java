@@ -2,6 +2,8 @@ package be.howest.adria.infrastructure.persistence;
 
 import be.howest.adria.infrastructure.persistence.migrations.Migration;
 import be.howest.adria.infrastructure.persistence.migrations.Seeder;
+import be.howest.adria.infrastructure.persistence.repositories.SqliteGetAllSubscriptions;
+import be.howest.adria.infrastructure.persistence.repositories.mappers.SubscriptionsMapper;
 import be.howest.adria.infrastructure.persistence.shared.utils.JdbcConnection;
 import be.howest.adria.infrastructure.shared.utils.Config;
 import java.util.logging.Logger;
@@ -20,7 +22,8 @@ public class PersistenceModule {
   }
 
   private static void buildRepositories() {
-    // Initialize here the repositories.
+    SqliteGetAllSubscriptions.initialize(JdbcConnection.instance(), new SubscriptionsMapper());
+
   }
 
   private static void migrateDatabase() {
@@ -35,7 +38,7 @@ public class PersistenceModule {
 
   private static void seedDatabase() {
     Seeder seeder = new Seeder(
-      // Pass the repositories here.
+      SqliteGetAllSubscriptions.instance()
     );
 
     seeder.seed();
