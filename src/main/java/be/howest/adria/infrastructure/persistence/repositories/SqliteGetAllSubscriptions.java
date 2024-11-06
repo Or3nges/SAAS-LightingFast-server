@@ -48,7 +48,7 @@ public class SqliteGetAllSubscriptions implements SubscriptionRepository {
     public static SubscriptionRepository initialize(JdbcConnection jdbcConnection, ResultSetMapper<Subscription> subscriptionMapper) {
         if(instance != null)
             return instance;
-
+xx
         instance = new SqliteGetAllSubscriptions(jdbcConnection, subscriptionMapper);
         return instance();
     }
