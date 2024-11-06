@@ -1,10 +1,14 @@
 package be.howest.adria.infrastructure.webapi.responsehandlers;
 
 import be.howest.adria.application.taskly.GetAllSubscriptionsOutput;
+import be.howest.adria.domain.Subscription;
+import be.howest.adria.infrastructure.webapi.shared.ApiResult;
 import be.howest.adria.infrastructure.webapi.shared.ResponseHandler;
 import io.vertx.ext.web.RoutingContext;
 
-public class GetSubscriptionsResponseHandler implements ResponseHandler<GetAllSubscriptionsOutput> {
+import java.util.List;
+
+public class GetSubscriptionsResponseHandler implements ResponseHandler<List<Subscription>> {
 
     private final RoutingContext ctx;
 
@@ -14,8 +18,8 @@ public class GetSubscriptionsResponseHandler implements ResponseHandler<GetAllSu
 
 
     @Override
-    public void handle(GetAllSubscriptionsOutput data) {
-
+    public void handle(List<Subscription> data) {
+        ApiResult.ok(ctx, data);
     }
 }
 
