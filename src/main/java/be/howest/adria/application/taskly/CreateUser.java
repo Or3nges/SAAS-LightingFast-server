@@ -5,8 +5,6 @@ import be.howest.adria.application.contracts.usecases.OutputPort;
 import be.howest.adria.application.contracts.usecases.UseCase;
 import be.howest.adria.domain.User;
 
-import java.util.UUID;
-
 public class CreateUser implements UseCase<Void> {
 
     private final UserRepository userRepository;
@@ -19,8 +17,10 @@ public class CreateUser implements UseCase<Void> {
 
     @Override
     public void execute(Void input) {
-        User user = User.create(input);
+        User user = User.create();
         userRepository.save(user);
         outputPort.present(new CreateUserOutput(user.getId()));
     }
+
+
 }
