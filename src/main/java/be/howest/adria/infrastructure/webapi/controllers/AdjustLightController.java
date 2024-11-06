@@ -18,4 +18,3 @@ public class AdjustLightController implements Controller<Request> {
         adjustLight.execute(null);
     }
 }
-
