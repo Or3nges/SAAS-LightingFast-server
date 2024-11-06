@@ -6,16 +6,16 @@ public class User {
     private final UUID id;
 
 
-    public User(UUID id) {
-        this.id = generateId(id);
+    public User() {
+        this.id = generateId();
     }
 
-    public static User create(UUID id) {
-        return new User(id);
+    public static User create() {
+        return new User();
     }
 
-    private UUID generateId(UUID id) {
-        return UUID.nameUUIDFromBytes(("adriaID-" + id.toString()).getBytes());
+    private UUID generateId() {
+        return UUID.randomUUID();
     }
 
     public UUID getId() {
