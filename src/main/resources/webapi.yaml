@@ -67,7 +67,7 @@ paths:
           description: Internal server error
 
 
-  /api/getSubscriptionDetails:
+  /api/GetAllSubscriptions:
     get:
       operationId: GetAllSubscriptions
       summary: Get all subscriptions
