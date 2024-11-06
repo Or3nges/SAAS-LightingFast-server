@@ -107,7 +107,7 @@ paths:
           description: Filter by support type
           required: false
           schema:
-              type: string
+            type: string
         - name: price
           in: query
           description: Filter by price
@@ -123,6 +123,35 @@ paths:
                 type: object
                 items:
                   $ref: '#/components/schemas/Subscription'
+
+
+  /api/CreateUser:
+    post:
+      summary: Create a new user
+      description: Creates a new user with a unique identifier.
+      operationId: createUser
+      tags:
+        - User
+      requestBody:
+        description: Data required to create a new user
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateUserRequest"
+      responses:
+        "201":
+          description: User created successfully
+          headers:
+            Location:
+              description: URL of the newly created user
+              schema:
+                type: string
+                format: uri
+        "400":
+          description: Invalid input or missing required fields
+        "500":
+          description: Internal server error
+
 # Make sure to create schema components for the response and request body
 components:
   schemas:
@@ -170,3 +199,12 @@ components:
         - intensity
         - subscriptionSupport
         - price
+
+    CreateUserRequest:
+      type: object
+      properties:
+        userId:
+          type: string
+          description: Identifier for the user
+      required:
+        - userId
