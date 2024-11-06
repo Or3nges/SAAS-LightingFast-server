@@ -3,6 +3,7 @@ package be.howest.adria.infrastructure.persistence.repositories;
 import be.howest.adria.application.contracts.repositories.UserRepository;
 import be.howest.adria.domain.User;
 import be.howest.adria.infrastructure.persistence.shared.utils.JdbcConnection;
+import org.slf4j.LoggerFactory;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -16,6 +17,7 @@ import java.util.logging.Logger;
 public class SqliteUserRepository implements UserRepository {
 
     private static final Logger LOGGER = Logger.getLogger(SqliteUserRepository.class.getName());
+    private static final org.slf4j.Logger log = LoggerFactory.getLogger(SqliteUserRepository.class);
     private static SqliteUserRepository instance;
     private static final String QRY_BY_ID = """
             SELECT id, username
@@ -29,8 +31,8 @@ public class SqliteUserRepository implements UserRepository {
             """;
 
     private static final String QRY_INSERT_USER = """
-            INSERT INTO users (id, username)
-            VALUES (?, ?);
+            INSERT INTO users (id)
+            VALUES (?);
             """;
 
 
@@ -68,7 +70,7 @@ public class SqliteUserRepository implements UserRepository {
             try (ResultSet resultSet = statement.executeQuery()) {
                 if (resultSet.next())
                     return Optional.of(
-                            User.create(UUID.fromString(resultSet.getString(1))));
+                            User.create());
             }
 
             return Optional.empty();
