@@ -12,15 +12,15 @@ import java.util.List;
 
 public class GetAllSubscriptionController implements Controller<Request> {
 
-    private final GetAllSubscriptions getAllSubscriptions;
+    private final UseCase<Void> getAllSubscriptions;
 
-    public GetAllSubscriptionController(GetAllSubscriptions getAllSubscriptions) {
+    public GetAllSubscriptionController(UseCase<Void> getAllSubscriptions) {
         this.getAllSubscriptions = getAllSubscriptions;
     }
 
     @Override
     public void handle(Request request) {
-        List<Subscription> subscriptions = getAllSubscriptions.execute();
+        getAllSubscriptions.execute(null);
     }
 }
 
