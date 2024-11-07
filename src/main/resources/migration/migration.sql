@@ -9,8 +9,9 @@ DROP TABLE IF EXISTS users;
 
 CREATE TABLE users
 (
-    id       VARCHAR PRIMARY KEY,
-    username VARCHAR NOT NULL
+    id       VARCHAR not null PRIMARY KEY,
+    SubscriptionId INTEGER,
+    OrdersId INTEGER
 );
 
 CREATE TABLE subscriptions
