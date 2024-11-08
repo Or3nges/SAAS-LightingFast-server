@@ -33,7 +33,7 @@ public class WebApiControllerFactory {
         switch (operationId) {
             case "GetAllSubscriptions":
                 return createGetAllSubscriptionsController(ctx);
-            case "createUser":
+            case "CreateUser":
                 return createCreateUserController(ctx);
             default:
                 throw new IllegalArgumentException("Unknown operationId: " + operationId);
