@@ -95,7 +95,7 @@ paths:
 
   /api/GetAllSubscriptions:
     get:
-      operationId: getAllSubscriptions
+      operationId: GetAllSubscriptions
       summary: Retrieve All Subscriptions
       description: Returns a list of all subscriptions with optional filters.
       tags:
