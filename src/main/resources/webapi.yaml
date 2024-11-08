@@ -161,7 +161,7 @@ paths:
     post:
       summary: Create a New User
       description: Endpoint to create a new user with a unique identifier.
-      operationId: createUser
+      operationId: CreateUser
       tags:
         - User
       requestBody:
