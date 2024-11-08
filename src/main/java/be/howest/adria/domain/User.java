@@ -1,24 +1,79 @@
 package be.howest.adria.domain;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 public class User {
     private final UUID id;
+    private List<Order> orders;
+    private int secondsOfUsedTime;
+    private Subscription subscription;
 
-
-    public User() {
-        this.id = generateId();
+    private User(UUID id, Subscription subscription) {
+        this.id = id;
+        this.subscription = subscription;
+        this.orders = new ArrayList<>();
+        this.secondsOfUsedTime = 0;
     }
 
     public static User create() {
-        return new User();
+        UUID newId = UUID.randomUUID();
+        return new User(newId, null);
     }
 
-    private UUID generateId() {
-        return UUID.randomUUID();
+
+    public static User create(Subscription subscription) {
+        return new User(UUID.randomUUID(), subscription);
     }
 
     public UUID getId() {
         return id;
+    }
+
+    public List<Order> getOrders() {
+        return orders;
+    }
+
+    public int getSecondsOfUsedTime() {
+        return secondsOfUsedTime;
+    }
+
+    public Subscription getSubscription() {
+        return subscription;
+    }
+
+    public void setSubscription(Subscription subscription) {
+        this.subscription = subscription;
+    }
+
+    public int getRemainingAllowedTimeInSeconds() {
+        if (subscription == null) {
+            return 0;
+        }
+        int maxAllowedSeconds = (subscription.getHours() * 3600);
+        return Math.max(0, maxAllowedSeconds - secondsOfUsedTime);
+    }
+
+    public boolean addOrder(Order newOrder) {
+        if (canCreateOrder(newOrder)) {
+            orders.add(newOrder);
+            return true;
+        }
+        return false;
+    }
+
+    private boolean canCreateOrder(Order newOrder) {
+        return getRemainingAllowedTimeInSeconds() >= newOrder.getDurationSeconds() &&
+                !hasOverlappingOrder(newOrder);
+    }
+
+    private boolean hasOverlappingOrder(Order newOrder) {
+        for (Order order : orders) {
+            if (order.getLocation().equals(newOrder.getLocation()) && order.overlapsWith(newOrder)) {
+                return true;
+            }
+        }
+        return false;
     }
 }
