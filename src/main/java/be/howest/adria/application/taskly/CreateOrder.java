@@ -21,26 +21,20 @@ public class CreateOrder implements UseCase<CreateOrderInput> {
     @Override
     public void execute(CreateOrderInput input) {
 
-        // Create Location from latitude and longitude
         Location location = new Location(input.getLatitude(), input.getLongitude());
 
-        // Convert the String intensity to the corresponding Intensity enum
         Intensity intensity;
         try {
             intensity = Intensity.valueOf(input.getIntensity().toUpperCase());
         } catch (IllegalArgumentException e) {
-            // Handle the case where the intensity string doesn't match any enum value
             intensity = Intensity.LOW; // Default to LOW intensity
         }
 
-        // Create the start and end times from input
         LocalDateTime startTime = input.getStartingTime();
-        LocalDateTime endTime = input.getEndTime(); // Ensure end time exists in CreateOrderInput
+        LocalDateTime endTime = input.getEndTime();
 
-        // Create the Order object without orderId as it's auto-incremented
         Order order = new Order(location, intensity, startTime, endTime);
 
-        // Save the order (which will trigger auto-increment of the orderId)
         orderRepository.save(order);
 
         // Return the order ID in the output
