@@ -15,7 +15,6 @@ public class Subscription {
     private String subscriptionSupport;
     private BigDecimal price;
 
-    // Constructor
     public Subscription(int subscriptionId, String subscriptionType, String subscriptionPlan, int hours, int range, String intensity, String extraInformation, String requestInformation, String subscriptionSupport, BigDecimal price) {
         this.subscriptionId = subscriptionId;
         this.subscriptionType = subscriptionType;
@@ -69,5 +68,3 @@ public class Subscription {
         return price;
     }
 }
-
-
