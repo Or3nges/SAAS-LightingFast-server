@@ -1,19 +1,20 @@
-package be.howest.adria.infrastructure.webapi.controllers;
+    package be.howest.adria.infrastructure.webapi.controllers;
 
-import be.howest.adria.application.contracts.usecases.UseCase;
-import be.howest.adria.infrastructure.shared.contracts.Controller;
-import be.howest.adria.infrastructure.webapi.shared.Request;
+    import be.howest.adria.application.contracts.usecases.UseCase;
+    import be.howest.adria.infrastructure.shared.contracts.Controller;
+    import be.howest.adria.infrastructure.webapi.shared.Request;
 
-public class CreateUserController implements Controller<Request> {
-    private final UseCase<Void> createUserUseCase;
+    public class CreateUserController implements Controller<Request> {
+        private final UseCase<Void> createUserUseCase;
 
-    public CreateUserController(UseCase<Void> createUserUseCase) {
-        this.createUserUseCase = createUserUseCase;
+        public CreateUserController(UseCase<Void> createUserUseCase) {
+            this.createUserUseCase = createUserUseCase;
+        }
+
+
+        @Override
+        public void handle(Request request) {
+            createUserUseCase.execute(null);
+        }
+
     }
-
-
-    @Override
-    public void handle(Request request) {
-        createUserUseCase.execute(null);
-    }
-}
