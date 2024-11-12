@@ -1,20 +1,39 @@
 package be.howest.adria.application.taskly;
 
+import java.time.LocalDateTime;
+
 public class CreateOrderInput {
     private final double latitude;
     private final double longitude;
     private final String intensity;
-    private final int duration;
+    private final LocalDateTime startingTime;
+    private final LocalDateTime endTime;
 
-    public CreateOrderInput(double latitude, double longitude, String intensity, int duration) {
+    public CreateOrderInput(double latitude, double longitude, String intensity, LocalDateTime startingTime, LocalDateTime endTime) {
         this.latitude = latitude;
         this.longitude = longitude;
         this.intensity = intensity;
-        this.duration = duration;
+        this.startingTime = startingTime;
+        this.endTime = endTime;
     }
 
-    public double getLatitude() { return latitude; }
-    public double getLongitude() { return longitude; }
-    public String getIntensity() { return intensity; }
-    public int getDuration() { return duration; }
+    public double getLatitude() {
+        return latitude;
+    }
+
+    public double getLongitude() {
+        return longitude;
+    }
+
+    public String getIntensity() {
+        return intensity;
+    }
+
+    public LocalDateTime getStartingTime() {
+        return startingTime;
+    }
+
+    public LocalDateTime getEndTime() {
+        return endTime;
+    }
 }
