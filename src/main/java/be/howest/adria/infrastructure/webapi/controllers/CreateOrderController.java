@@ -10,7 +10,6 @@ import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 
 public class CreateOrderController implements Controller<Request> {
-
     private final UseCase<CreateOrderInput> createOrderUseCase;
 
     public CreateOrderController(UseCase<CreateOrderInput> createOrderUseCase) {
