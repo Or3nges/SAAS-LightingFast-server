@@ -66,28 +66,36 @@ paths:
         "500":
           description: Internal server error
 
-  /api/order:
+  /api/order-options:
     post:
-      summary: Create an Order
-      description: Create a new order in the system with specific details.
-      operationId: createOrder
+      summary: Set Order Options
+      description: Set options for an order such as duration, range, and intensity.
+      operationId: CreateOrder
       tags:
         - Order
       requestBody:
-        description: Order details required for creating an order
+        description: Order options details
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/CreateOrderRequest"
+              type: object
+              properties:
+                duration:
+                  type: integer
+                  description: Duration of the order in minutes
+                range:
+                  type: integer
+                  description: Range of the order
+                intensity:
+                  type: integer
+                  description: Intensity of the order
+              required:
+                - duration
+                - range
+                - intensity
       responses:
         "201":
-          description: Order created successfully
-          headers:
-            Location:
-              description: URL of the newly created order
-              schema:
-                type: string
-                format: uri
+          description: Order options set successfully
         "400":
           description: Invalid input or missing required fields
         "500":
@@ -258,8 +266,22 @@ components:
         customerId:
           type: string
           description: Unique identifier for the customer placing the order
+        location:
+          type: object
+          properties:
+            latitude:
+              type: number
+              format: double
+              description: Latitude of the order location
+            longitude:
+              type: number
+              format: double
+              description: Longitude of the order location
+          required:
+            - latitude
+            - longitude
       required:
-        - orderId
-        - itemIds
-        - totalPrice
+        - range
+        - intensity
         - customerId
+        - location
