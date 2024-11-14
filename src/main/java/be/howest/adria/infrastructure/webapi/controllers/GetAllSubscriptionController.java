@@ -6,9 +6,7 @@ import be.howest.adria.application.taskly.GetAllSubscriptionsOutput;
 import be.howest.adria.domain.Subscription;
 import be.howest.adria.infrastructure.shared.contracts.Controller;
 import be.howest.adria.infrastructure.webapi.shared.Request;
-import io.vertx.core.json.JsonArray;
 
-import java.util.List;
 
 public class GetAllSubscriptionController implements Controller<Request> {
 

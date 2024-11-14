@@ -93,6 +93,8 @@ paths:
                 - duration
                 - range
                 - intensity
+                - customerId
+                - location
       responses:
         "201":
           description: Order options set successfully
@@ -285,3 +287,4 @@ components:
         - intensity
         - customerId
         - location
+        - duration

@@ -11,7 +11,6 @@ public class Order {
     private LocalDateTime endTime;
     private int duration;
 
-    // Updated constructor to include duration as an optional parameter
     public Order(Location location, Intensity intensity, LocalDateTime startTime, LocalDateTime endTime) {
         this.location = location;
         this.intensity = intensity;

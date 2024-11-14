@@ -8,8 +8,11 @@ import io.vertx.core.json.JsonObject;
 
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 public class CreateOrderController implements Controller<Request> {
+    private static final Logger LOGGER = Logger.getLogger(CreateOrderController.class.getName());
     private final UseCase<CreateOrderInput> createOrderUseCase;
 
     public CreateOrderController(UseCase<CreateOrderInput> createOrderUseCase) {
@@ -18,7 +21,14 @@ public class CreateOrderController implements Controller<Request> {
 
     @Override
     public void handle(Request request) {
-        JsonObject requestData = request.body().getJsonObject(null);
+        LOGGER.log(Level.INFO, "Handling create order request");
+
+        JsonObject requestData = request.body().getJsonObject(request.body().getString("operationId"));
+
+        if (requestData == null) {
+            LOGGER.log(Level.SEVERE, "Request data is null");
+            throw new IllegalArgumentException("Request data cannot be null");
+        }
 
         double latitude = requestData.getJsonObject("location").getDouble("latitude");
         double longitude = requestData.getJsonObject("location").getDouble("longitude");
@@ -30,6 +40,12 @@ public class CreateOrderController implements Controller<Request> {
 
         CreateOrderInput input = new CreateOrderInput(latitude, longitude, intensity, startDateTime, endDateTime);
 
-        createOrderUseCase.execute(input);
+        try {
+            createOrderUseCase.execute(input);
+            LOGGER.log(Level.INFO, "Order created successfully");
+        } catch (Exception e) {
+            LOGGER.log(Level.SEVERE, "Failed to create order", e);
+            throw new RuntimeException("Failed to create order", e);
+        }
     }
 }

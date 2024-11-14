@@ -36,6 +36,8 @@ dependencies {
     implementation("io.vertx:vertx-web-client")
     implementation("io.vertx:vertx-jdbc-client")
     implementation("io.vertx:vertx-web")
+    implementation ("io.vertx:vertx-core:4.3.4")
+    implementation ("io.vertx:vertx-web:4.3.4")
     implementation("io.vertx:vertx-web-openapi")
     implementation("io.vertx:vertx-web-openapi-router")
     implementation("io.vertx:vertx-sockjs-service-proxy")
