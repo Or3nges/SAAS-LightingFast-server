@@ -1,28 +1,25 @@
 openapi: 3.0.1
 info:
-  title: Nice title about your server API goes here.
-  description: Nice description about your server API goes here.
+  title: Example API for Notification, Subscription, and Order Management
+  description: This API allows managing notifications, user subscriptions, order creation, and user management. It provides endpoints for health checks, notifications, subscriptions, and orders.
   version: 1.0.0
   x-authors:
     - Student 1
     - Student 2
     - Student 3
-    - etc
 
 servers:
   - url: http://localhost:8080/
     description: Local development
-# Vert.x bug:
-# Never uncommented production URL, unless for testing production environment from the local machine
-# The program will not work if the production URL is uncommented
-#  - url: https://project-2.ti.howest.be/2024-2025/group-22/
-#    description: Production
+  # Note: Production URL should only be used for testing purposes from a local machine. Uncomment for production testing.
+  # - url: https://project-2.ti.howest.be/2024-2025/group-22/
+  #   description: Production
 
 paths:
   /api/health:
     get:
-      summary: Health check
-      description: Check the health of the application
+      summary: Health Check
+      description: Endpoint to check the health status of the application.
       operationId: healthCheck
       tags:
         - Health
@@ -34,13 +31,13 @@ paths:
 
   /api/subscribe:
     post:
-      summary: Subscribe to notifications
-      description: Subscribe to receive notifications
+      summary: Subscribe to Notifications
+      description: Allows a user to subscribe to notifications by providing endpoint and encryption keys.
       operationId: subscribe
       tags:
         - Notifications
       requestBody:
-        description: Data required to subscribe to notifications
+        description: Required data to subscribe to notifications
         content:
           application/json:
             schema:
@@ -58,6 +55,9 @@ paths:
                     auth:
                       type: string
                       description: Authentication secret
+              required:
+                - endpoint
+                - keys
       responses:
         "201":
           description: Subscription successful
@@ -66,11 +66,48 @@ paths:
         "500":
           description: Internal server error
 
+  /api/order-options:
+    post:
+      summary: Set Order Options
+      description: Set options for an order such as duration, range, and intensity.
+      operationId: CreateOrder
+      tags:
+        - Order
+      requestBody:
+        description: Order options details
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                duration:
+                  type: integer
+                  description: Duration of the order in minutes
+                range:
+                  type: integer
+                  description: Range of the order
+                intensity:
+                  type: integer
+                  description: Intensity of the order
+              required:
+                - duration
+                - range
+                - intensity
+      responses:
+        "201":
+          description: Order options set successfully
+        "400":
+          description: Invalid input or missing required fields
+        "500":
+          description: Internal server error
 
   /api/GetAllSubscriptions:
     get:
       operationId: GetAllSubscriptions
-      summary: Get all subscriptions
+      summary: Retrieve All Subscriptions
+      description: Returns a list of all subscriptions with optional filters.
+      tags:
+        - Subscriptions
       parameters:
         - name: subscriptionType
           in: query
@@ -115,21 +152,24 @@ paths:
           schema:
             type: number
       responses:
-        '200':
-          description: Successful response
+        "200":
+          description: Successful response with subscription data
           content:
             application/json:
               schema:
-                type: object
+                type: array
                 items:
                   $ref: '#/components/schemas/Subscription'
-
+        "400":
+          description: Invalid query parameters
+        "500":
+          description: Internal server error
 
   /api/CreateUser:
     post:
-      summary: Create a new user
-      description: Creates a new user with a unique identifier.
-      operationId: createUser
+      summary: Create a New User
+      description: Endpoint to create a new user with a unique identifier.
+      operationId: CreateUser
       tags:
         - User
       requestBody:
@@ -152,7 +192,6 @@ paths:
         "500":
           description: Internal server error
 
-# Make sure to create schema components for the response and request body
 components:
   schemas:
     Subscription:
@@ -208,3 +247,41 @@ components:
           description: Identifier for the user
       required:
         - userId
+
+    CreateOrderRequest:
+      type: object
+      properties:
+        orderId:
+          type: string
+          description: Unique identifier for the order
+        itemIds:
+          type: array
+          items:
+            type: string
+          description: List of item IDs included in the order
+        totalPrice:
+          type: number
+          format: float
+          description: Total price of the order
+        customerId:
+          type: string
+          description: Unique identifier for the customer placing the order
+        location:
+          type: object
+          properties:
+            latitude:
+              type: number
+              format: double
+              description: Latitude of the order location
+            longitude:
+              type: number
+              format: double
+              description: Longitude of the order location
+          required:
+            - latitude
+            - longitude
+      required:
+        - range
+        - intensity
+        - customerId
+        - location

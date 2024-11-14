@@ -21,6 +21,4 @@ public class CreateUser implements UseCase<Void> {
         userRepository.save(user);
         outputPort.present(new CreateUserOutput(user.getId()));
     }
-
-
 }
