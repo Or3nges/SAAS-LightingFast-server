@@ -11,7 +11,6 @@ public class CreateUserController implements Controller<Request> {
         this.createUserUseCase = createUserUseCase;
     }
 
-
     @Override
     public void handle(Request request) {
         createUserUseCase.execute(null);

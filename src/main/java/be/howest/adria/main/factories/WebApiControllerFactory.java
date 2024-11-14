@@ -2,15 +2,19 @@ package be.howest.adria.main.factories;
 
 import be.howest.adria.application.contracts.repositories.SubscriptionRepository;
 import be.howest.adria.application.contracts.repositories.UserRepository;
+import be.howest.adria.application.taskly.CreateOrder;
 import be.howest.adria.application.taskly.CreateUser;
 import be.howest.adria.application.taskly.GetAllSubscriptions;
 import be.howest.adria.infrastructure.persistence.repositories.SqliteGetAllSubscriptions;
 import be.howest.adria.infrastructure.persistence.repositories.SqliteUserRepository;
 import be.howest.adria.infrastructure.shared.contracts.Controller;
+import be.howest.adria.infrastructure.webapi.controllers.CreateOrderController;
 import be.howest.adria.infrastructure.webapi.controllers.CreateUserController;
 import be.howest.adria.infrastructure.webapi.controllers.GetAllSubscriptionController;
+import be.howest.adria.infrastructure.webapi.presenters.CreateOrderPresenter;
 import be.howest.adria.infrastructure.webapi.presenters.CreateUserPresenter;
 import be.howest.adria.infrastructure.webapi.presenters.GetAllSubscriptionsPresenter;
+import be.howest.adria.infrastructure.webapi.responsehandlers.CreateOrderResponseHandler;
 import be.howest.adria.infrastructure.webapi.responsehandlers.CreateUserResponseHandler;
 import be.howest.adria.infrastructure.webapi.responsehandlers.GetSubscriptionsResponseHandler;
 import be.howest.adria.infrastructure.webapi.shared.Request;
@@ -33,11 +37,14 @@ public class WebApiControllerFactory {
         switch (operationId) {
             case "GetAllSubscriptions":
                 return createGetAllSubscriptionsController(ctx);
-            case "createUser":
+            case "CreateUser":
                 return createCreateUserController(ctx);
+            case "CreateOrder":
+                return createCreateOrderController(ctx);
             default:
                 throw new IllegalArgumentException("Unknown operationId: " + operationId);
         }
+
     }
 
     private Controller<Request> createCreateUserController(RoutingContext ctx) {
@@ -54,5 +61,13 @@ public class WebApiControllerFactory {
         GetAllSubscriptions useCase = new GetAllSubscriptions(subscriptionRepository, outputPort);
         return new GetAllSubscriptionController(useCase);
 
+    }
+
+    private Controller<Request> createCreateOrderController(RoutingContext ctx) {
+        CreateOrderResponseHandler responseHandler = new CreateOrderResponseHandler(ctx);
+        CreateOrderPresenter outputPort = new CreateOrderPresenter(responseHandler);
+        CreateOrder useCase = new CreateOrder(orderRepository, outputPort);
+
+        return new CreateOrderController(useCase);
     }
 }
