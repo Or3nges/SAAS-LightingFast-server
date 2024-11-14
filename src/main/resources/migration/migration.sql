@@ -18,7 +18,7 @@ CREATE TABLE users
 CREATE TABLE subscriptions
 (
     subscriptionId       INTEGER  not null primary key autoincrement,
-    subscriptionType     VARCHAR(255) NOT NULL CHECK (subscriptionType IN ('Individual User', 'Small Businesses', 'Government & Large Organisations')),
+    subscriptionType     VARCHAR(255) NOT NULL CHECK (subscriptionType IN ('Individual User', 'Businesses', 'Government & Large Organisations')),
     subscriptionPlan     VARCHAR(255) NOT NULL,
     hours                INTEGER NOT NULL,
     range                INTEGER NOT NULL,
@@ -69,61 +69,61 @@ INSERT INTO subscriptions (subscriptionType, subscriptionPlan, hours, range, int
 VALUES (
            'Individual User',
            'Premium Plan',
-           -1,
-           150,
+           '-1',
+           '150',
+           'High',
            'Customized scheduling and intensity control.',
-           'Adjustable intensity.',
            'Full control over light requests, including large spaces.',
            '24/24 Support',
            3000.00);
 
-/* Small Businesses Subscriptions */
-INSERT INTO subscriptions (subscriptionType, subscriptionPlan, hours, range, intensity, extraInformation, requestInformation, subscriptionSupport, price)
+/* Businesses Subscriptions */
+INSERT INTO subscriptions (subscriptionType, subscriptionPlan, hours, range, intensity, extraInformation,requestInformation, subscriptionSupport, price)
 VALUES (
-           'Small Businesses',
+           'Businesses',
            'Starter Plan',
            150,
            50,
            'Medium',
-           'Adjustable intensity.',
-           'Automated scheduling.',
+           'Automated scheduling',
+           'Ideal for small businesses.',
            'Basic Subscription',
            5000.00);
 
 INSERT INTO subscriptions (subscriptionType, subscriptionPlan, hours, range, intensity, extraInformation, requestInformation, subscriptionSupport, price)
 VALUES (
-           'Small Businesses',
+           'Businesses',
            'Pro Plan',
            400,
            100,
            'High',
-           'Adjustable intensity.',
-           'Advanced scheduling and multi-location management.',
+           'Advanced scheduling and multi-location management',
+           'Suitable for small operations',
            'Premium Support',
            15000.00);
 
 INSERT INTO subscriptions (subscriptionType, subscriptionPlan, hours, range, intensity, extraInformation, requestInformation, subscriptionSupport, price)
 VALUES (
-           'Small Businesses',
+           'Businesses',
            'Enterprise Plan',
            -1,
            500,
            'Ultra-High',
-           'Full control over range and intensity for large industrial operations.',
-           'Full control over light requests, including large spaces.',
+           'Full control over range and intensity .',
+           'Request light for large locations',
            '24/24 Support',
            30000.00);
 
-/* Government & Large Organisations Subscriptions */
-INSERT INTO subscriptions (subscriptionType, subscriptionPlan, hours, range, intensity, extraInformation, requestInformation, subscriptionSupport, price)
+/*Government & Large Organisations Subscriptions */
+
+INSERT INTO subscriptions (subscriptionType, subscriptionPlan, hours, range, intensity,requestInformation, subscriptionSupport, price)
 VALUES (
            'Government & Large Organisations',
            'Basic Plan',
            400,
            750,
            'Medium',
-           'Basic reporting and control over brightness and range.',
-           'Suitable for small-scale government projects or public safety initiatives.',
+           'Suitable for large area’s',
            'Basic Subscription',
            50000.00);
 
@@ -134,7 +134,7 @@ VALUES (
            500,
            1000,
            'High',
-           'Advanced scheduling and multi-location management.',
+           'Full control over range and intensity .',
            'Suitable for larger operations.',
            'Premium Support',
            150000.00);
