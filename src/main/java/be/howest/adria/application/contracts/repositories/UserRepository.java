@@ -1,5 +1,6 @@
 package be.howest.adria.application.contracts.repositories;
 
+import be.howest.adria.domain.Subscription;
 import be.howest.adria.domain.User;
 
 import java.util.Optional;
