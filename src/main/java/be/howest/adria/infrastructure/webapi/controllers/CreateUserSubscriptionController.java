@@ -1,14 +1,14 @@
 package be.howest.adria.infrastructure.webapi.controllers;
 
-import be.howest.adria.application.contracts.usecases.UseCase;
+import be.howest.adria.application.taskly.CreateUserSubscription;
 import be.howest.adria.infrastructure.shared.contracts.Controller;
 import be.howest.adria.infrastructure.webapi.shared.Request;
 
-public class CreateSubscriptionController implements Controller<Request> {
+public class CreateUserSubscriptionController implements Controller<Request> {
 
-    private final UseCase<Void> createSubscriptionUseCase;
+    private final CreateUserSubscription createSubscriptionUseCase;
 
-    public CreateSubscriptionController(UseCase<Void> createSubscriptionUseCase) {
+    public CreateUserSubscriptionController(CreateUserSubscription createSubscriptionUseCase) {
         this.createSubscriptionUseCase = createSubscriptionUseCase;
     }
 
@@ -16,5 +16,4 @@ public class CreateSubscriptionController implements Controller<Request> {
     public void handle(Request request) {
         createSubscriptionUseCase.execute(null);
     }
-
 }
