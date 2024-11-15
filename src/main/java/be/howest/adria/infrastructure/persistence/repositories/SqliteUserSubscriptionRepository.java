@@ -1,5 +1,8 @@
 package be.howest.adria.infrastructure.persistence.repositories;
 
+import be.howest.adria.application.contracts.repositories.CreateUserSubscriptionRepository;
+import be.howest.adria.domain.Subscription;
+import be.howest.adria.domain.User;
 import be.howest.adria.infrastructure.persistence.shared.utils.JdbcConnection;
 import org.slf4j.LoggerFactory;
 
@@ -10,7 +13,7 @@ import java.sql.SQLException;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-public class SqliteUserSubscriptionRepository {
+public class SqliteUserSubscriptionRepository implements CreateUserSubscriptionRepository {
 
     private static final Logger LOGGER = Logger.getLogger(SqliteUserSubscriptionRepository.class.getName());
     private static final org.slf4j.Logger log = LoggerFactory.getLogger(SqliteUserSubscriptionRepository.class);
@@ -26,6 +29,12 @@ public class SqliteUserSubscriptionRepository {
             UPDATE users
             SET SubscriptionId = ?
             WHERE id = ?;
+            """;
+
+    private static final String QRY_FIND_SUBSCRIPTION_BY_ID = """
+            SELECT *
+            FROM subscriptions
+            WHERE subscriptionId = ?;
             """;
 
     private final JdbcConnection jdbcConnection;
@@ -49,17 +58,53 @@ public class SqliteUserSubscriptionRepository {
         return instance;
     }
 
-    public void buySubscription(String userId, String subscriptionType, String subscriptionPlan) {
+    @Override
+    public void save(User user) {
         try (Connection connection = jdbcConnection.getConnection()) {
             connection.setAutoCommit(false);
 
-            int subscriptionId = findSubscriptionId(connection, subscriptionType, subscriptionPlan);
-            updateUserSubscription(connection, userId, subscriptionId);
+            int subscriptionId = findSubscriptionId(connection, user.getSubscription().getSubscriptionType(), user.getSubscription().getSubscriptionPlan());
+            updateUserSubscription(connection, user.getId().toString(), subscriptionId);
 
             connection.commit();
         } catch (SQLException e) {
-            LOGGER.log(Level.SEVERE, "Failed to buy subscription", e);
-            throw new IllegalStateException("Failed to buy subscription", e);
+            LOGGER.log(Level.SEVERE, "Failed to save user subscription", e);
+            throw new IllegalStateException("Failed to save user subscription", e);
+        }
+    }
+
+    @Override
+    public int getId(Subscription subscription) {
+        return subscription.getSubscriptionId();
+    }
+
+    @Override
+    public Subscription findById(String subscriptionId) {
+        try (Connection connection = jdbcConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(QRY_FIND_SUBSCRIPTION_BY_ID)) {
+            statement.setString(1, subscriptionId);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    return new Subscription(
+                            resultSet.getInt("subscriptionId"),
+                            resultSet.getString("subscriptionType"),
+                            resultSet.getString("subscriptionPlan"),
+                            resultSet.getInt("hours"),
+                            resultSet.getInt("range"),
+                            resultSet.getString("intensity"),
+                            resultSet.getString("extraInformation"),
+                            resultSet.getString("requestInformation"),
+                            resultSet.getString("subscriptionSupport"),
+                            resultSet.getBigDecimal("price")
+                    );
+                } else {
+                    throw new SQLException("Subscription not found for the given ID");
+                }
+            }
+        } catch (SQLException e) {
+            LOGGER.log(Level.SEVERE, "Failed to find subscription by ID", e);
+            throw new IllegalStateException("Failed to find subscription by ID", e);
         }
     }
 
