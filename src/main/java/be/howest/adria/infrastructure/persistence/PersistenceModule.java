@@ -5,6 +5,7 @@ import be.howest.adria.infrastructure.persistence.migrations.Seeder;
 import be.howest.adria.infrastructure.persistence.repositories.SqliteGetAllSubscriptions;
 import be.howest.adria.infrastructure.persistence.repositories.SqliteOrderRepository;
 import be.howest.adria.infrastructure.persistence.repositories.SqliteUserRepository;
+import be.howest.adria.infrastructure.persistence.repositories.SqliteUserSubscriptionRepository;
 import be.howest.adria.infrastructure.persistence.repositories.mappers.OrderMapper;
 import be.howest.adria.infrastructure.persistence.repositories.mappers.SubscriptionsMapper;
 import be.howest.adria.infrastructure.persistence.shared.utils.JdbcConnection;
@@ -28,6 +29,7 @@ public class PersistenceModule {
     SqliteGetAllSubscriptions.initialize(JdbcConnection.instance(), new SubscriptionsMapper());
     SqliteUserRepository.initialize(JdbcConnection.instance());
     SqliteOrderRepository.initialize(JdbcConnection.instance(), new OrderMapper());
+    SqliteUserSubscriptionRepository.initialize(JdbcConnection.instance());
   }
 
   private static void migrateDatabase() {
