@@ -1,12 +1,8 @@
 package be.howest.adria.infrastructure.webapi.controllers;
 
 import be.howest.adria.application.contracts.usecases.UseCase;
-import be.howest.adria.application.taskly.GetAllSubscriptions;
-import be.howest.adria.application.taskly.GetAllSubscriptionsOutput;
-import be.howest.adria.domain.Subscription;
 import be.howest.adria.infrastructure.shared.contracts.Controller;
 import be.howest.adria.infrastructure.webapi.shared.Request;
-
 
 public class GetAllSubscriptionController implements Controller<Request> {
 
