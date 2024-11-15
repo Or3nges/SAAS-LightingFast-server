@@ -211,16 +211,12 @@ paths:
                 userId:
                   type: string
                   description: Identifier for the user
-                subscriptionType:
-                  type: string
-                  description: Type of the subscription plan
-                subscriptionPlan:
-                  type: string
-                  description: Name of the subscription plan
+                subscriptionId:
+                    type: string
+                    description: Identifier for the subscription
               required:
                 - userId
-                - subscriptionType
-                - subscriptionPlan
+                - subscriptionId
       responses:
         "201":
           description: Subscription bought successfully
@@ -336,13 +332,9 @@ components:
         userId:
           type: string
           description: Identifier for the user
-        subscriptionType:
+        subscriptionId:
           type: string
-          description: Type of the subscription plan
-        subscriptionPlan:
-          type: string
-          description: Name of the subscription plan
+          description: Identifier for the subscription
       required:
         - userId
-        - subscriptionType
-        - subscriptionPlan
+        - subscriptionId
