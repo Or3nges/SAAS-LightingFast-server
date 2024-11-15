@@ -37,7 +37,7 @@ public class WebApiControllerFactory {
     private final SubscriptionRepository subscriptionRepository = SqliteGetAllSubscriptions.instance();
     private final UserRepository userRepository = SqliteUserRepository.instance();
     private final OrderRepository orderRepository = SqliteOrderRepository.instance();
-    private final CreateUserSubscriptionRepository userSubsciptionRepository = SqliteUserSubscriptionRepository.instance();
+    private final CreateUserSubscriptionRepository userSubscriptionRepository = SqliteUserSubscriptionRepository.instance();
 
     public static WebApiControllerFactory instance() {
         return instance;
@@ -90,8 +90,7 @@ public class WebApiControllerFactory {
         LOGGER.log(Level.INFO, "Creating CreateUserSubscriptionController");
         CreateUserSubscriptionResponseHandler responseHandler = new CreateUserSubscriptionResponseHandler(ctx);
         CreateUserSubscriptionPresenter outputPort = new CreateUserSubscriptionPresenter(responseHandler);
-        CreateUserSubscription useCase = new CreateUserSubscription(userRepository, userSubsciptionRepository, outputPort);
+        CreateUserSubscription useCase = new CreateUserSubscription(userRepository, userSubscriptionRepository, outputPort);
         return new CreateUserSubscriptionController(useCase);
-
     }
 }
