@@ -1,61 +1,45 @@
 package be.howest.adria.infrastructure.pushnotifications.server;
 
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
+import java.io.File;
+import java.io.FileReader;
 import java.io.IOException;
-import java.io.ObjectInputStream;
-import java.io.ObjectOutputStream;
-import java.security.KeyPair;
-import java.security.KeyPairGenerator;
-import java.security.NoSuchAlgorithmException;
-import java.security.NoSuchProviderException;
-import java.util.logging.Logger;
-
-import org.bouncycastle.jce.provider.BouncyCastleProvider;
 import java.security.Security;
 
+import org.bouncycastle.jce.provider.BouncyCastleProvider;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+
 public class VapidKeys {
-    private static final Logger LOGGER = Logger.getLogger(VapidKeys.class.getName());
 
     static {
         Security.addProvider(new BouncyCastleProvider());
     }
 
-    public static KeyPair load(String vapidKeysPath) {
-        KeyPair keyPair = readKeyPair(vapidKeysPath);
-        if (keyPair == null) {
-            try {
-                KeyPairGenerator keyPairGenerator = KeyPairGenerator.getInstance("EC", "BC");
-                keyPairGenerator.initialize(256);
-                keyPair = keyPairGenerator.generateKeyPair();
-                saveKeyPair(vapidKeysPath, keyPair);
-            } catch (NoSuchAlgorithmException | IllegalStateException e) {
-                LOGGER.severe("Failed to generate VAPID keys: " + e.getMessage());
-                throw new IllegalArgumentException("Failed to generate VAPID keys", e);
-            } catch (NoSuchProviderException e) {
-                e.printStackTrace();
-            }
-        }
-        return keyPair;
-
+    public static KeyPairJson load(String vapidKeysPath) {
+        File keysFile = new File(vapidKeysPath);
+        return loadKeys(keysFile);
     }
 
-    private static void saveKeyPair(String keyPairPath, KeyPair keyPair) {
-        try (FileOutputStream fileOut = new FileOutputStream(keyPairPath);
-                ObjectOutputStream out = new ObjectOutputStream(fileOut)) {
-            out.writeObject(keyPair);
+    private static KeyPairJson loadKeys(File keysFile) {
+        // Configure Gson to disable HTML escaping
+        Gson gson = new GsonBuilder().create();
+
+        try (FileReader reader = new FileReader(keysFile)) {
+            return gson.fromJson(reader, KeyPairJson.class);
         } catch (IOException e) {
-            LOGGER.severe("Error saving VAPID keys: " + e.getMessage());
-            throw new IllegalStateException("Error saving VAPID keys", e);
+            throw new IllegalArgumentException("VAPID keys file not found: " + keysFile.getAbsolutePath());
         }
+
     }
 
-    private static KeyPair readKeyPair(String keyPairPath) {
-        try (FileInputStream fileIn = new FileInputStream(keyPairPath);
-                ObjectInputStream in = new ObjectInputStream(fileIn)) {
-            return (KeyPair) in.readObject();
-        } catch (IOException | ClassNotFoundException e) {
-            return null;
+    public static class KeyPairJson {
+        public final String publicKey;
+        public final String privateKey;
+
+        public KeyPairJson(String publicKey, String privateKey) {
+            this.publicKey = publicKey;
+            this.privateKey = privateKey;
         }
     }
 

@@ -1,32 +1,39 @@
 package be.howest.adria.infrastructure.pushnotifications.database;
 
-import java.io.FileInputStream;
+import java.io.File;
 import java.io.FileOutputStream;
+import java.io.FileReader;
 import java.io.IOException;
-import java.io.ObjectInputStream;
-import java.io.ObjectOutputStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Logger;
 
-import be.howest.adria.infrastructure.pushnotifications.server.Subscription;
+import com.google.gson.Gson;
+
+import nl.martijndwars.webpush.Subscription;
+
 
 public class SubscriptionDbImpl implements SubscriptionDb {
     private static final Logger LOGGER = Logger.getLogger(SubscriptionDbImpl.class.getName());
     private final String dbPath;
+    private final Gson gson;
 
     public SubscriptionDbImpl(String dbPath) {
         this.dbPath = dbPath;
+        this.gson = new Gson();
         initFileDb();
     }
 
-    @SuppressWarnings("unchecked")
     @Override
     public List<Subscription> getSubscriptions() {
-        try (FileInputStream fileIn = new FileInputStream(dbPath);
-                ObjectInputStream in = new ObjectInputStream(fileIn)) {
-            return (List<Subscription>) in.readObject();
-        } catch (IOException | ClassNotFoundException e) {
+        File subscriptionsFile = new File(dbPath);
+        if (!subscriptionsFile.exists() || subscriptionsFile.length() == 0) {
+            LOGGER.warning("Subscriptions file does not exist or is empty.");
+            return new ArrayList<>();
+        }
+        try (FileReader reader = new FileReader(dbPath)) {
+            return gson.fromJson(reader, new com.google.gson.reflect.TypeToken<List<Subscription>>(){}.getType());
+        } catch (IOException e) {
             LOGGER.severe("Error loading subscriptions: " + e.getMessage());
             return new ArrayList<>();
         }
@@ -34,20 +41,28 @@ public class SubscriptionDbImpl implements SubscriptionDb {
 
     @Override
     public void saveSubscriptions(List<Subscription> subscriptions) {
-        try (FileOutputStream fileOut = new FileOutputStream(dbPath);
-                ObjectOutputStream out = new ObjectOutputStream(fileOut)) {
-            out.writeObject(subscriptions);
+        try (FileOutputStream fileOut = new FileOutputStream(dbPath)) {
+            String json = gson.toJson(subscriptions);
+            fileOut.write(json.getBytes());
         } catch (IOException e) {
             LOGGER.severe("Error saving subscriptions: " + e.getMessage());
         }
     }
 
     private void initFileDb() {
-        try (FileInputStream fileIn = new FileInputStream(dbPath);
-                ObjectInputStream in = new ObjectInputStream(fileIn)) {
-            in.readObject();
-        } catch (IOException | ClassNotFoundException e) {
-            saveSubscriptions(new ArrayList<>());
+        File subscriptionsFile = new File(dbPath);
+        if (!subscriptionsFile.exists()) {
+            try {
+                boolean fileCreated = subscriptionsFile.createNewFile();
+                if (fileCreated) {
+                    LOGGER.info("Subscriptions file created successfully.");
+                } else {
+                    LOGGER.warning("Subscriptions file already exists.");
+                }
+            } catch (IOException e) {
+                LOGGER.severe("Error creating subscriptions file: " + e.getMessage());
+            }
         }
     }
 }
+
