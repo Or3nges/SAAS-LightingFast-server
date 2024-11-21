@@ -1,10 +1,9 @@
 package be.howest.adria.domain;
 
 import java.math.BigDecimal;
-import java.util.UUID;
 
 public class Subscription {
-    private int subscriptionId;
+    private final int subscriptionId;
     private String subscriptionType;
     private String subscriptionPlan;
     private int hours;
