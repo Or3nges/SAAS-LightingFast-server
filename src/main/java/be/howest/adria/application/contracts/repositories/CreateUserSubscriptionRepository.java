@@ -6,5 +6,5 @@ import be.howest.adria.domain.User;
 public interface CreateUserSubscriptionRepository {
     void save(User user);
     int getId(Subscription subscription);
-    Subscription findById(String subscriptionId);
+    Subscription findById(int subscriptionId);
 }

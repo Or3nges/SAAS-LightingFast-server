@@ -2,9 +2,9 @@ package be.howest.adria.application.taskly;
 
 public class CreateUserSubscriptionInput {
     private final String userId;
-    private final String subscriptionId;
+    private final int subscriptionId;
 
-    public CreateUserSubscriptionInput(String userId, String subscriptionId) {
+    public CreateUserSubscriptionInput(String userId, int subscriptionId) {
         this.userId = userId;
         this.subscriptionId = subscriptionId;
     }
@@ -13,7 +13,7 @@ public class CreateUserSubscriptionInput {
         return userId;
     }
 
-    public String getSubscriptionId() {
+    public int getSubscriptionId() {
         return subscriptionId;
     }
 }
