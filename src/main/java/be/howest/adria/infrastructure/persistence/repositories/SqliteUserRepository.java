@@ -20,7 +20,7 @@ public class SqliteUserRepository implements UserRepository {
     private static final org.slf4j.Logger log = LoggerFactory.getLogger(SqliteUserRepository.class);
     private static SqliteUserRepository instance;
     private static final String QRY_BY_ID = """
-            SELECT id, username
+            SELECT id
             FROM users
             WHERE id = ?;
             """;
