@@ -86,11 +86,19 @@ public class WebApiControllerFactory {
         return new CreateOrderController(useCase);
     }
 
-    private Controller<Request> createCreateUserSubscriptionController(RoutingContext ctx){
+    private Controller<Request> createCreateUserSubscriptionController(RoutingContext ctx) {
         LOGGER.log(Level.INFO, "Creating CreateUserSubscriptionController");
+
+        LOGGER.log(Level.INFO, "Creating CreateUserSubscriptionResponseHandler");
         CreateUserSubscriptionResponseHandler responseHandler = new CreateUserSubscriptionResponseHandler(ctx);
+
+        LOGGER.log(Level.INFO, "Creating CreateUserSubscriptionPresenter");
         CreateUserSubscriptionPresenter outputPort = new CreateUserSubscriptionPresenter(responseHandler);
+
+        LOGGER.log(Level.INFO, "Creating CreateUserSubscription use case");
         CreateUserSubscription useCase = new CreateUserSubscription(userRepository, userSubscriptionRepository, outputPort);
+
+        LOGGER.log(Level.INFO, "Returning new CreateUserSubscriptionController");
         return new CreateUserSubscriptionController(useCase);
     }
 }

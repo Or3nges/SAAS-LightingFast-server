@@ -212,7 +212,7 @@ paths:
                   type: string
                   description: Identifier for the user
                 subscriptionId:
-                    type: string
+                    type: integer
                     description: Identifier for the subscription
               required:
                 - userId
@@ -333,7 +333,7 @@ components:
           type: string
           description: Identifier for the user
         subscriptionId:
-          type: string
+          type: integer
           description: Identifier for the subscription
       required:
         - userId

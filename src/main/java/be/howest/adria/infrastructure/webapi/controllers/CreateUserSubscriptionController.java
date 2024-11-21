@@ -4,12 +4,10 @@ import be.howest.adria.application.taskly.CreateUserSubscription;
 import be.howest.adria.application.taskly.CreateUserSubscriptionInput;
 import be.howest.adria.infrastructure.shared.contracts.Controller;
 import be.howest.adria.infrastructure.webapi.shared.Request;
-import be.howest.adria.main.factories.WebApiControllerFactory;
 
+import java.util.UUID;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-
-
 
 public class CreateUserSubscriptionController implements Controller<Request> {
 
@@ -23,18 +21,30 @@ public class CreateUserSubscriptionController implements Controller<Request> {
 
     @Override
     public void handle(Request request) {
-        String userId = request.pathParam("userId");
-        String subscriptionId = request.pathParam("subscriptionId");
+        LOGGER.log(Level.INFO, "Handling create user subscription request");
+        LOGGER.log(Level.INFO, "Request body: {0}", request.body().toString());
+        String userIdString = request.body().getString("userId");
+        int subscriptionId = request.body().getInteger("subscriptionId");
 
-        if (userId == null || subscriptionId == null) {
-            LOGGER.log(Level.SEVERE, "Missing required path parameters: userId or subscriptionId");
-            throw new IllegalArgumentException("Missing required path parameters: userId or subscriptionId");
-        }
-
-        LOGGER.log(Level.INFO, "userId: {0}", userId);
+        LOGGER.log(Level.INFO, "userId: {0}", userIdString);
         LOGGER.log(Level.INFO, "subscriptionId: {0}", subscriptionId);
 
-        CreateUserSubscriptionInput input = new CreateUserSubscriptionInput(userId, subscriptionId);
+        if (userIdString == null || userIdString.isEmpty() || subscriptionId == 0) {
+            LOGGER.log(Level.SEVERE, "Missing required body parameters: userId or subscriptionId");
+            throw new IllegalArgumentException("Missing required body parameters: userId or subscriptionId");
+        }
+
+        UUID userId;
+        LOGGER.log(Level.INFO, "Starting UUID and int parsing");
+        try {
+            userId = UUID.fromString(userIdString);
+            LOGGER.log(Level.INFO, "UUID and int parsing completed successfully");
+        } catch (IllegalArgumentException e) {
+            LOGGER.log(Level.SEVERE, "Invalid UUID or int string: {0}", e.getMessage());
+            throw new IllegalArgumentException("Invalid UUID or int string: " + e.getMessage());
+        }
+
+        CreateUserSubscriptionInput input = new CreateUserSubscriptionInput(userId.toString(), String.valueOf(subscriptionId));
 
         createSubscriptionUseCase.execute(input);
     }
