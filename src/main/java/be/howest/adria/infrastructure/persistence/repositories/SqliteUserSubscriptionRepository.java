@@ -19,12 +19,6 @@ public class SqliteUserSubscriptionRepository implements CreateUserSubscriptionR
     private static final org.slf4j.Logger log = LoggerFactory.getLogger(SqliteUserSubscriptionRepository.class);
     private static SqliteUserSubscriptionRepository instance;
 
-    private static final String QRY_FIND_SUBSCRIPTION = """
-            SELECT subscriptionId
-            FROM subscriptions
-            WHERE subscriptionType = ? AND subscriptionPlan = ?;
-            """;
-
     private static final String QRY_UPDATE_USER_SUBSCRIPTION = """
             UPDATE users
             SET SubscriptionId = ?
@@ -63,7 +57,7 @@ public class SqliteUserSubscriptionRepository implements CreateUserSubscriptionR
         try (Connection connection = jdbcConnection.getConnection()) {
             connection.setAutoCommit(false);
 
-            int subscriptionId = findSubscriptionId(connection, user.getSubscription().getSubscriptionType(), user.getSubscription().getSubscriptionPlan());
+            int subscriptionId = user.getSubscription().getSubscriptionId();
             updateUserSubscription(connection, user.getId().toString(), subscriptionId);
 
             connection.commit();
@@ -79,10 +73,10 @@ public class SqliteUserSubscriptionRepository implements CreateUserSubscriptionR
     }
 
     @Override
-    public Subscription findById(String subscriptionId) {
+    public Subscription findById(int subscriptionId) {
         try (Connection connection = jdbcConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(QRY_FIND_SUBSCRIPTION_BY_ID)) {
-            statement.setString(1, subscriptionId);
+            statement.setInt(1, subscriptionId);
 
             try (ResultSet resultSet = statement.executeQuery()) {
                 if (resultSet.next()) {
@@ -105,21 +99,6 @@ public class SqliteUserSubscriptionRepository implements CreateUserSubscriptionR
         } catch (SQLException e) {
             LOGGER.log(Level.SEVERE, "Failed to find subscription by ID", e);
             throw new IllegalStateException("Failed to find subscription by ID", e);
-        }
-    }
-
-    private int findSubscriptionId(Connection connection, String subscriptionType, String subscriptionPlan) throws SQLException {
-        try (PreparedStatement statement = connection.prepareStatement(QRY_FIND_SUBSCRIPTION)) {
-            statement.setString(1, subscriptionType);
-            statement.setString(2, subscriptionPlan);
-
-            try (ResultSet resultSet = statement.executeQuery()) {
-                if (resultSet.next()) {
-                    return resultSet.getInt("subscriptionId");
-                } else {
-                    throw new SQLException("Subscription not found for the given type and plan");
-                }
-            }
         }
     }
 
