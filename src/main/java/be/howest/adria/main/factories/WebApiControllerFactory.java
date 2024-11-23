@@ -3,21 +3,27 @@ package be.howest.adria.main.factories;
 import be.howest.adria.application.contracts.repositories.OrderRepository;
 import be.howest.adria.application.contracts.repositories.SubscriptionRepository;
 import be.howest.adria.application.contracts.repositories.UserRepository;
+import be.howest.adria.application.contracts.repositories.CreateUserSubscriptionRepository;
 import be.howest.adria.application.taskly.CreateOrder;
 import be.howest.adria.application.taskly.CreateUser;
+import be.howest.adria.application.taskly.CreateUserSubscription;
 import be.howest.adria.application.taskly.GetAllSubscriptions;
 import be.howest.adria.infrastructure.persistence.repositories.SqliteGetAllSubscriptions;
 import be.howest.adria.infrastructure.persistence.repositories.SqliteOrderRepository;
 import be.howest.adria.infrastructure.persistence.repositories.SqliteUserRepository;
+import be.howest.adria.infrastructure.persistence.repositories.SqliteUserSubscriptionRepository;
 import be.howest.adria.infrastructure.shared.contracts.Controller;
 import be.howest.adria.infrastructure.webapi.controllers.CreateOrderController;
 import be.howest.adria.infrastructure.webapi.controllers.CreateUserController;
 import be.howest.adria.infrastructure.webapi.controllers.GetAllSubscriptionController;
+import be.howest.adria.infrastructure.webapi.controllers.CreateUserSubscriptionController;
 import be.howest.adria.infrastructure.webapi.presenters.CreateOrderPresenter;
 import be.howest.adria.infrastructure.webapi.presenters.CreateUserPresenter;
+import be.howest.adria.infrastructure.webapi.presenters.CreateUserSubscriptionPresenter;
 import be.howest.adria.infrastructure.webapi.presenters.GetAllSubscriptionsPresenter;
 import be.howest.adria.infrastructure.webapi.responsehandlers.CreateOrderResponseHandler;
 import be.howest.adria.infrastructure.webapi.responsehandlers.CreateUserResponseHandler;
+import be.howest.adria.infrastructure.webapi.responsehandlers.CreateUserSubscriptionResponseHandler;
 import be.howest.adria.infrastructure.webapi.responsehandlers.GetSubscriptionsResponseHandler;
 import be.howest.adria.infrastructure.webapi.shared.Request;
 import io.vertx.ext.web.RoutingContext;
@@ -31,6 +37,7 @@ public class WebApiControllerFactory {
     private final SubscriptionRepository subscriptionRepository = SqliteGetAllSubscriptions.instance();
     private final UserRepository userRepository = SqliteUserRepository.instance();
     private final OrderRepository orderRepository = SqliteOrderRepository.instance();
+    private final CreateUserSubscriptionRepository userSubscriptionRepository = SqliteUserSubscriptionRepository.instance();
 
     public static WebApiControllerFactory instance() {
         return instance;
@@ -47,6 +54,8 @@ public class WebApiControllerFactory {
                 return createCreateUserController(ctx);
             case "CreateOrder":
                 return createCreateOrderController(ctx);
+            case "CreateSubscription":
+                return createCreateUserSubscriptionController(ctx);
             default:
                 LOGGER.log(Level.SEVERE, "Unknown operationId: {0}", operationId);
                 throw new IllegalArgumentException("Unknown operationId: " + operationId);
@@ -75,5 +84,21 @@ public class WebApiControllerFactory {
         CreateOrderPresenter outputPort = new CreateOrderPresenter(responseHandler);
         CreateOrder useCase = new CreateOrder(orderRepository, outputPort);
         return new CreateOrderController(useCase);
+    }
+
+    private Controller<Request> createCreateUserSubscriptionController(RoutingContext ctx) {
+        LOGGER.log(Level.INFO, "Creating CreateUserSubscriptionController");
+
+        LOGGER.log(Level.INFO, "Creating CreateUserSubscriptionResponseHandler");
+        CreateUserSubscriptionResponseHandler responseHandler = new CreateUserSubscriptionResponseHandler(ctx);
+
+        LOGGER.log(Level.INFO, "Creating CreateUserSubscriptionPresenter");
+        CreateUserSubscriptionPresenter outputPort = new CreateUserSubscriptionPresenter(responseHandler);
+
+        LOGGER.log(Level.INFO, "Creating CreateUserSubscription use case");
+        CreateUserSubscription useCase = new CreateUserSubscription(userRepository, userSubscriptionRepository, outputPort);
+
+        LOGGER.log(Level.INFO, "Returning new CreateUserSubscriptionController");
+        return new CreateUserSubscriptionController(useCase);
     }
 }

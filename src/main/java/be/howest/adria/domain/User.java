@@ -18,13 +18,15 @@ public class User {
     }
 
     public static User create() {
-        UUID newId = UUID.randomUUID();
-        return new User(newId, null);
+        return new User(UUID.randomUUID(), null);
     }
-
 
     public static User create(Subscription subscription) {
         return new User(UUID.randomUUID(), subscription);
+    }
+
+    public static User create(UUID id, Subscription subscription) {
+        return new User(id, subscription);
     }
 
     public UUID getId() {
@@ -45,6 +47,14 @@ public class User {
 
     public void setSubscription(Subscription subscription) {
         this.subscription = subscription;
+    }
+
+    public void setSubscriptionId(int subscriptionId) {
+        if (this.subscription == null) {
+            this.subscription = new Subscription(subscriptionId);
+        } else {
+            this.subscription.setSubscriptionId(subscriptionId);
+        }
     }
 
     public int getRemainingAllowedTimeInSeconds() {

@@ -1,7 +1,6 @@
 package be.howest.adria.domain;
 
 import java.math.BigDecimal;
-import java.util.UUID;
 
 public class Subscription {
     private int subscriptionId;
@@ -26,6 +25,14 @@ public class Subscription {
         this.requestInformation = requestInformation;
         this.subscriptionSupport = subscriptionSupport;
         this.price = price;
+    }
+
+    public Subscription(int subscriptionId) {
+        this.subscriptionId = subscriptionId;
+    }
+
+    public void setSubscriptionId(int subscriptionId) {
+        this.subscriptionId = subscriptionId;
     }
 
     public int getSubscriptionId() {

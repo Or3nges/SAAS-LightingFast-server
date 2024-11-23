@@ -123,7 +123,7 @@ VALUES (
            400,
            750,
            'Medium',
-           'Suitable for large area’s',
+           'Suitable for large areaâ€™s',
            'Basic Subscription',
            50000.00);
 

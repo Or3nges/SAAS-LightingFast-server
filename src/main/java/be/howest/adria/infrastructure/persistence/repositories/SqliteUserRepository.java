@@ -20,7 +20,7 @@ public class SqliteUserRepository implements UserRepository {
     private static final org.slf4j.Logger log = LoggerFactory.getLogger(SqliteUserRepository.class);
     private static SqliteUserRepository instance;
     private static final String QRY_BY_ID = """
-            SELECT id, username
+            SELECT id
             FROM users
             WHERE id = ?;
             """;
@@ -35,22 +35,24 @@ public class SqliteUserRepository implements UserRepository {
             VALUES (?);
             """;
 
+    private static final String QRY_UPDATE_SUBSCRIPTION = """
+            UPDATE users
+            SET SubscriptionId = ?
+            WHERE id = ?;
+            """;
 
     private final JdbcConnection jdbcConnection;
-
 
     private SqliteUserRepository(JdbcConnection jdbcConnection) {
         this.jdbcConnection = jdbcConnection;
     }
-
-
 
     public static SqliteUserRepository initialize(JdbcConnection jdbcConnection) {
         if (instance != null)
             return instance;
 
         instance = new SqliteUserRepository(jdbcConnection);
-        return instance();
+        return instance;
     }
 
     public static SqliteUserRepository instance() {
@@ -60,7 +62,6 @@ public class SqliteUserRepository implements UserRepository {
         return instance;
     }
 
-
     @Override
     public Optional<User> byId(UUID userId) {
         try (Connection connection = jdbcConnection.getConnection();
@@ -69,14 +70,35 @@ public class SqliteUserRepository implements UserRepository {
 
             try (ResultSet resultSet = statement.executeQuery()) {
                 if (resultSet.next())
-                    return Optional.of(
-                            User.create());
+                    return Optional.of(User.create());
             }
 
             return Optional.empty();
         } catch (SQLException e) {
             LOGGER.log(Level.SEVERE, "Failed to retrieve user by id", e);
             throw new IllegalStateException("Failed to retrieve user by id", e);
+        }
+    }
+
+    public boolean userExists(UUID userId) {
+        LOGGER.log(Level.INFO, "Checking if user exists for ID: {0}", userId);
+        return queryUserById(userId).isPresent();
+    }
+
+    private Optional<User> queryUserById(UUID userId) {
+        try (Connection connection = jdbcConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(QRY_BY_ID)) {
+            statement.setString(1, userId.toString());
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next())
+                    return Optional.of(User.create());
+            }
+
+            return Optional.empty();
+        } catch (SQLException e) {
+            LOGGER.log(Level.SEVERE, "Failed to query user by id", e);
+            throw new IllegalStateException("Failed to query user by id", e);
         }
     }
 
@@ -104,6 +126,18 @@ public class SqliteUserRepository implements UserRepository {
             LOGGER.log(Level.SEVERE, "Failed to save user", e);
             throw new IllegalStateException("Failed to save user", e);
         }
+    }
 
+    public void updateSubscription(UUID userId, int subscriptionId) {
+        LOGGER.log(Level.INFO, "Updating subscription for user ID: {0} with subscription ID: {1}", new Object[]{userId, subscriptionId});
+        try (Connection connection = jdbcConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(QRY_UPDATE_SUBSCRIPTION)) {
+            statement.setInt(1, subscriptionId);
+            statement.setString(2, userId.toString());
+            statement.executeUpdate();
+        } catch (SQLException e) {
+            LOGGER.log(Level.SEVERE, "Failed to update subscription", e);
+            throw new IllegalStateException("Failed to update subscription", e);
+        }
     }
 }

@@ -194,6 +194,43 @@ paths:
         "500":
           description: Internal server error
 
+  /api/buySubscription:
+    post:
+      summary: Buy a Subscription
+      description: Endpoint to buy a subscription with a unique identifier.
+      operationId: CreateSubscription
+      tags:
+        - Subscription
+      requestBody:
+        description: Data required to buy a subscription
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                userId:
+                  type: string
+                  description: Identifier for the user
+                subscriptionId:
+                    type: integer
+                    description: Identifier for the subscription
+              required:
+                - userId
+                - subscriptionId
+      responses:
+        "201":
+          description: Subscription bought successfully
+          headers:
+            Location:
+              description: URL of the newly bought subscription
+              schema:
+                type: string
+                format: uri
+        "400":
+          description: Invalid input or missing required fields
+        "500":
+          description: Internal server error
+
 components:
   schemas:
     Subscription:
@@ -288,3 +325,16 @@ components:
         - customerId
         - location
         - duration
+
+    CreateSubscriptionRequest:
+      type: object
+      properties:
+        userId:
+          type: string
+          description: Identifier for the user
+        subscriptionId:
+          type: integer
+          description: Identifier for the subscription
+      required:
+        - userId
+        - subscriptionId

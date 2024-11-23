@@ -1,6 +1,5 @@
 package be.howest.adria.infrastructure.webapi.responsehandlers;
 
-import be.howest.adria.application.taskly.GetAllSubscriptionsOutput;
 import be.howest.adria.domain.Subscription;
 import be.howest.adria.infrastructure.webapi.shared.ApiResult;
 import be.howest.adria.infrastructure.webapi.shared.ResponseHandler;
@@ -17,10 +16,8 @@ public class GetSubscriptionsResponseHandler implements ResponseHandler<Map<Stri
         this.ctx = ctx;
     }
 
-
     @Override
     public void handle(Map<String, List<Subscription>> data) {
         ApiResult.ok(ctx, data);
     }
 }
-
