@@ -15,7 +15,6 @@ import java.io.IOException;
 import java.security.GeneralSecurityException;
 import nl.martijndwars.webpush.Notification;
 import nl.martijndwars.webpush.PushService;
-import nl.martijndwars.webpush.Subscription;
 
 import org.jose4j.lang.JoseException;
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
@@ -26,19 +25,20 @@ import java.util.logging.*;
 public class PushServer implements EventNotifier {
     private static final Logger LOGGER = Logger.getLogger(PushServer.class.getName());
     private static PushServer instance;
-    private final SubscriptionDb subscriptionDb;
+    private SubscriptionDb subscriptionDb;
     private final PushService pushService;
-    private final Gson gson = new GsonBuilder().create();
-
+    private Gson gson = new GsonBuilder().create();
+    
     static {
         Security.addProvider(new BouncyCastleProvider());
     }
 
-    public static void initialize(PushService pushService, SubscriptionDb subscriptionDb) {
+    public static PushServer initialize(PushService pushService, SubscriptionDb subscriptionDb) {
         if (instance != null)
-            return;
+            return instance;
 
         instance = new PushServer(pushService, subscriptionDb);
+        return instance;
     }
 
     public static PushServer instance() {
@@ -62,7 +62,12 @@ public class PushServer implements EventNotifier {
 
     public void sendPushMessage(Subscription subscription, String message) {
         try {
-            Notification notification = new Notification(subscription, message);
+            Notification notification = new Notification(
+                    subscription.endpoint,
+                    subscription.p256dh,
+                    subscription.auth,
+                    message.getBytes());
+
             // Challenge: the message could be not delivered because the client unsubscribed.
             // Implement a mechanism to remove the subscription from the database if the message is not delivered.
             pushService.send(notification);
