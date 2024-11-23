@@ -56,6 +56,7 @@ public class SqliteUserSubscriptionRepository implements CreateUserSubscriptionR
 
             if (user.getSubscription() != null) {
                 int subscriptionId = user.getSubscription().getSubscriptionId();
+                LOGGER.log(Level.INFO, "Saving user subscription. User ID: {0}, Subscription ID: {1}", new Object[]{user.getId(), subscriptionId});
                 updateUserSubscription(connection, user.getId().toString(), subscriptionId);
             } else {
                 LOGGER.log(Level.WARNING, "User does not have a subscription yet");
@@ -98,11 +99,16 @@ public class SqliteUserSubscriptionRepository implements CreateUserSubscriptionR
         }
     }
 
-    private void updateUserSubscription(Connection connection, String userId, int SubscriptionId) throws SQLException {
+    private void updateUserSubscription(Connection connection, String userId, int subscriptionId) throws SQLException {
+        LOGGER.log(Level.INFO, "Updating user subscription for user ID: {0} with subscription ID: {1}", new Object[]{userId, subscriptionId});
         try (PreparedStatement statement = connection.prepareStatement(QRY_UPDATE_USER_SUBSCRIPTION)) {
-            statement.setInt(1, SubscriptionId);
+            statement.setInt(1, subscriptionId);
             statement.setString(2, userId);
-            statement.executeUpdate();
+            int rowsUpdated = statement.executeUpdate();
+            LOGGER.log(Level.INFO, "Number of rows updated: {0}", rowsUpdated);
+        } catch (SQLException e) {
+            LOGGER.log(Level.SEVERE, "Failed to update user subscription", e);
+            throw e;
         }
     }
 }
