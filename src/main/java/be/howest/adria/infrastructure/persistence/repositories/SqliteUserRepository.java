@@ -43,19 +43,16 @@ public class SqliteUserRepository implements UserRepository {
 
     private final JdbcConnection jdbcConnection;
 
-
     private SqliteUserRepository(JdbcConnection jdbcConnection) {
         this.jdbcConnection = jdbcConnection;
     }
-
-
 
     public static SqliteUserRepository initialize(JdbcConnection jdbcConnection) {
         if (instance != null)
             return instance;
 
         instance = new SqliteUserRepository(jdbcConnection);
-        return instance();
+        return instance;
     }
 
     public static SqliteUserRepository instance() {
@@ -73,8 +70,7 @@ public class SqliteUserRepository implements UserRepository {
 
             try (ResultSet resultSet = statement.executeQuery()) {
                 if (resultSet.next())
-                    return Optional.of(
-                            User.create());
+                    return Optional.of(User.create());
             }
 
             return Optional.empty();
@@ -86,18 +82,23 @@ public class SqliteUserRepository implements UserRepository {
 
     public boolean userExists(UUID userId) {
         LOGGER.log(Level.INFO, "Checking if user exists for ID: {0}", userId);
+        return queryUserById(userId).isPresent();
+    }
+
+    private Optional<User> queryUserById(UUID userId) {
         try (Connection connection = jdbcConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(QRY_BY_ID)) {
             statement.setString(1, userId.toString());
 
             try (ResultSet resultSet = statement.executeQuery()) {
-                boolean exists = resultSet.next();
-                LOGGER.log(Level.INFO, "User exists: {0}", exists);
-                return exists;
+                if (resultSet.next())
+                    return Optional.of(User.create());
             }
+
+            return Optional.empty();
         } catch (SQLException e) {
-            LOGGER.log(Level.SEVERE, "Failed to check if user exists by id", e);
-            throw new IllegalStateException("Failed to check if user exists by id", e);
+            LOGGER.log(Level.SEVERE, "Failed to query user by id", e);
+            throw new IllegalStateException("Failed to query user by id", e);
         }
     }
 
