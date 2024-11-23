@@ -18,8 +18,7 @@ public class User {
     }
 
     public static User create() {
-        UUID newId = UUID.randomUUID();
-        return new User(newId, null);
+        return new User(UUID.randomUUID(), null);
     }
 
     public static User create(Subscription subscription) {
