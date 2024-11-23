@@ -14,6 +14,6 @@ public class CreateUserSubscriptionPresenter implements OutputPort<CreateUserSub
 
     @Override
     public void present(CreateUserSubscriptionOutput data) {
-        responseHandler.handle(data.getSubscriptionId());
+        responseHandler.handle(data.getSubscriptionId().toString());
     }
 }

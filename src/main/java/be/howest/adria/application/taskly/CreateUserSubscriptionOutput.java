@@ -2,13 +2,13 @@ package be.howest.adria.application.taskly;
 
 public class CreateUserSubscriptionOutput {
 
-    private final String subscriptionId;
+    private final Integer subscriptionId;
 
-    public CreateUserSubscriptionOutput(String subscriptionId) {
+    public CreateUserSubscriptionOutput(Integer subscriptionId) {
         this.subscriptionId = subscriptionId;
     }
 
-    public String getSubscriptionId() {
+    public Integer getSubscriptionId() {
         return subscriptionId;
     }
 }
