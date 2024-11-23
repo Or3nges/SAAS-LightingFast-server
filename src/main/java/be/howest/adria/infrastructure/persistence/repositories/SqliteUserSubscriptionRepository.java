@@ -4,7 +4,6 @@ import be.howest.adria.application.contracts.repositories.CreateUserSubscription
 import be.howest.adria.domain.Subscription;
 import be.howest.adria.domain.User;
 import be.howest.adria.infrastructure.persistence.shared.utils.JdbcConnection;
-import org.slf4j.LoggerFactory;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -16,7 +15,6 @@ import java.util.logging.Logger;
 public class SqliteUserSubscriptionRepository implements CreateUserSubscriptionRepository {
 
     private static final Logger LOGGER = Logger.getLogger(SqliteUserSubscriptionRepository.class.getName());
-    private static final org.slf4j.Logger log = LoggerFactory.getLogger(SqliteUserSubscriptionRepository.class);
     private static SqliteUserSubscriptionRepository instance;
 
     private static final String QRY_UPDATE_USER_SUBSCRIPTION = """
@@ -56,19 +54,18 @@ public class SqliteUserSubscriptionRepository implements CreateUserSubscriptionR
         try (Connection connection = jdbcConnection.getConnection()) {
             connection.setAutoCommit(false);
 
-            int subscriptionId = user.getSubscription().getSubscriptionId();
-            updateUserSubscription(connection, user.getId().toString(), subscriptionId);
+            if (user.getSubscription() != null) {
+                int subscriptionId = user.getSubscription().getSubscriptionId();
+                updateUserSubscription(connection, user.getId().toString(), subscriptionId);
+            } else {
+                LOGGER.log(Level.WARNING, "User does not have a subscription yet");
+            }
 
             connection.commit();
         } catch (SQLException e) {
             LOGGER.log(Level.SEVERE, "Failed to save user subscription", e);
             throw new IllegalStateException("Failed to save user subscription", e);
         }
-    }
-
-    @Override
-    public int getId(Subscription subscription) {
-        return subscription.getSubscriptionId();
     }
 
     @Override
@@ -101,9 +98,9 @@ public class SqliteUserSubscriptionRepository implements CreateUserSubscriptionR
         }
     }
 
-    private void updateUserSubscription(Connection connection, String userId, int subscriptionId) throws SQLException {
+    private void updateUserSubscription(Connection connection, String userId, int SubscriptionId) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(QRY_UPDATE_USER_SUBSCRIPTION)) {
-            statement.setInt(1, subscriptionId);
+            statement.setInt(1, SubscriptionId);
             statement.setString(2, userId);
             statement.executeUpdate();
         }

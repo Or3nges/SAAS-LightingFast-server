@@ -4,6 +4,7 @@ import be.howest.adria.application.taskly.CreateUserSubscription;
 import be.howest.adria.application.taskly.CreateUserSubscriptionInput;
 import be.howest.adria.infrastructure.shared.contracts.Controller;
 import be.howest.adria.infrastructure.webapi.shared.Request;
+import io.vertx.core.json.JsonObject;
 
 import java.util.UUID;
 import java.util.logging.Level;
@@ -47,5 +48,7 @@ public class CreateUserSubscriptionController implements Controller<Request> {
         CreateUserSubscriptionInput input = new CreateUserSubscriptionInput(userId.toString(), subscriptionId);
 
         createSubscriptionUseCase.execute(input);
+
+        LOGGER.log(Level.INFO, "User subscription created successfully");
     }
 }
