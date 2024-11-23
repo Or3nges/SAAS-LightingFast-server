@@ -4,7 +4,6 @@ import be.howest.adria.application.taskly.CreateUserSubscription;
 import be.howest.adria.application.taskly.CreateUserSubscriptionInput;
 import be.howest.adria.infrastructure.shared.contracts.Controller;
 import be.howest.adria.infrastructure.webapi.shared.Request;
-import io.vertx.core.json.JsonObject;
 
 import java.util.UUID;
 import java.util.logging.Level;
@@ -45,9 +44,13 @@ public class CreateUserSubscriptionController implements Controller<Request> {
             throw new IllegalArgumentException("Invalid UUID or int string: " + e.getMessage());
         }
 
+        LOGGER.log(Level.INFO, "Creating CreateUserSubscriptionInput with userId: {0} and subscriptionId: {1}", new Object[]{userId.toString(), subscriptionId});
         CreateUserSubscriptionInput input = new CreateUserSubscriptionInput(userId.toString(), subscriptionId);
+        LOGGER.log(Level.INFO, "CreateUserSubscriptionInput created: {0}", input);
 
+        LOGGER.log(Level.INFO, "Executing createSubscriptionUseCase with input: {0}", input);
         createSubscriptionUseCase.execute(input);
+        LOGGER.log(Level.INFO, "createSubscriptionUseCase executed successfully");
 
         LOGGER.log(Level.INFO, "User subscription created successfully");
     }
