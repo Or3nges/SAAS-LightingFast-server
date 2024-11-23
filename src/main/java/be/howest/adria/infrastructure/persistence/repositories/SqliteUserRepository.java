@@ -35,6 +35,11 @@ public class SqliteUserRepository implements UserRepository {
             VALUES (?);
             """;
 
+    private static final String QRY_UPDATE_SUBSCRIPTION = """
+            UPDATE users
+            SET SubscriptionId = ?
+            WHERE id = ?;
+            """;
 
     private final JdbcConnection jdbcConnection;
 
@@ -79,6 +84,23 @@ public class SqliteUserRepository implements UserRepository {
         }
     }
 
+    public boolean userExists(UUID userId) {
+        LOGGER.log(Level.INFO, "Checking if user exists for ID: {0}", userId);
+        try (Connection connection = jdbcConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(QRY_BY_ID)) {
+            statement.setString(1, userId.toString());
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                boolean exists = resultSet.next();
+                LOGGER.log(Level.INFO, "User exists: {0}", exists);
+                return exists;
+            }
+        } catch (SQLException e) {
+            LOGGER.log(Level.SEVERE, "Failed to check if user exists by id", e);
+            throw new IllegalStateException("Failed to check if user exists by id", e);
+        }
+    }
+
     @Override
     public void save(User user) {
         try (Connection connection = jdbcConnection.getConnection()) {
@@ -103,6 +125,18 @@ public class SqliteUserRepository implements UserRepository {
             LOGGER.log(Level.SEVERE, "Failed to save user", e);
             throw new IllegalStateException("Failed to save user", e);
         }
+    }
 
+    public void updateSubscription(UUID userId, int subscriptionId) {
+        LOGGER.log(Level.INFO, "Updating subscription for user ID: {0} with subscription ID: {1}", new Object[]{userId, subscriptionId});
+        try (Connection connection = jdbcConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(QRY_UPDATE_SUBSCRIPTION)) {
+            statement.setInt(1, subscriptionId);
+            statement.setString(2, userId.toString());
+            statement.executeUpdate();
+        } catch (SQLException e) {
+            LOGGER.log(Level.SEVERE, "Failed to update subscription", e);
+            throw new IllegalStateException("Failed to update subscription", e);
+        }
     }
 }
