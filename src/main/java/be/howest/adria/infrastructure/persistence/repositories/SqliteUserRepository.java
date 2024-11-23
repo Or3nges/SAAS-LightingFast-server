@@ -60,7 +60,6 @@ public class SqliteUserRepository implements UserRepository {
         return instance;
     }
 
-
     @Override
     public Optional<User> byId(UUID userId) {
         try (Connection connection = jdbcConnection.getConnection();

@@ -48,7 +48,6 @@ public class SqliteUserSubscriptionRepository implements CreateUserSubscriptionR
     public static SqliteUserSubscriptionRepository instance() {
         if (instance == null)
             throw new IllegalStateException("SqliteUserSubscriptionRepository has not been initialized");
-
         return instance;
     }
 

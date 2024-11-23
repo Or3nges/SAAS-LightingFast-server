@@ -3,7 +3,7 @@ package be.howest.adria.domain;
 import java.math.BigDecimal;
 
 public class Subscription {
-    private final int subscriptionId;
+    private int subscriptionId;
     private String subscriptionType;
     private String subscriptionPlan;
     private int hours;
@@ -25,6 +25,14 @@ public class Subscription {
         this.requestInformation = requestInformation;
         this.subscriptionSupport = subscriptionSupport;
         this.price = price;
+    }
+
+    public Subscription(int subscriptionId) {
+        this.subscriptionId = subscriptionId;
+    }
+
+    public void setSubscriptionId(int subscriptionId) {
+        this.subscriptionId = subscriptionId;
     }
 
     public int getSubscriptionId() {

@@ -36,7 +36,7 @@ public class CreateUserSubscription implements UseCase<CreateUserSubscriptionInp
         }
 
         user.setSubscription(subscription);
-        userRepository.save(user);
+        createUserSubscriptionRepository.save(user);
         outputPort.present(new CreateUserSubscriptionOutput(user.getId().toString()));
     }
 }

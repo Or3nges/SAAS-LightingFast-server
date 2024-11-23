@@ -22,7 +22,6 @@ public class User {
         return new User(newId, null);
     }
 
-
     public static User create(Subscription subscription) {
         return new User(UUID.randomUUID(), subscription);
     }
@@ -45,6 +44,14 @@ public class User {
 
     public void setSubscription(Subscription subscription) {
         this.subscription = subscription;
+    }
+
+    public void setSubscriptionId(int subscriptionId) {
+        if (this.subscription == null) {
+            this.subscription = new Subscription(subscriptionId);
+        } else {
+            this.subscription.setSubscriptionId(subscriptionId);
+        }
     }
 
     public int getRemainingAllowedTimeInSeconds() {
