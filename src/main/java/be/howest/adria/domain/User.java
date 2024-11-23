@@ -26,6 +26,10 @@ public class User {
         return new User(UUID.randomUUID(), subscription);
     }
 
+    public static User create(UUID id, Subscription subscription) {
+        return new User(id, subscription);
+    }
+
     public UUID getId() {
         return id;
     }
