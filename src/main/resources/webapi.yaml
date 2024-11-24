@@ -66,47 +66,51 @@ paths:
         "500":
           description: Internal server error
 
-/api/order-options:
-  post:
-    summary: Set Order Options
-    description: Set options for an order such as duration, range, and intensity.
-    operationId: CreateOrder
-    tags:
-      - Order
-    requestBody:
-      description: Order options details
-      content:
-        application/json:
-          schema:
-            type: object
-            properties:
-              duration:
-                type: integer
-                description: Duration of the order in minutes
-              range:
-                type: integer
-                description: Range of the order
-              intensity:
-                type: integer
-                description: Intensity of the order
-              userId:
-                type: string
-                description: Identifier for the user
-              location:
-                type: object
-                properties:
-                  lat:
-                    type: number
-                    description: Latitude of the order location
-                  lng:
-                    type: number
-                    description: Longitude of the order location
-            required:
-              - duration
-              - range
-              - intensity
-              - location
-              - userId
+  /api/order-options:
+    post:
+      summary: Set Order Options
+      description: Set options for an order such as duration, range, and intensity.
+      operationId: CreateOrder
+      tags:
+        - Order
+      requestBody:
+        description: Order options details
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                duration:
+                  type: integer
+                  description: Duration of the order in minutes
+                range:
+                  type: integer
+                  description: Range of the order
+                intensity:
+                  type: integer
+                  description: Intensity of the order
+                userId:
+                  type: string
+                  description: Identifier for the user
+                location:
+                  type: object
+                  properties:
+                    lat:
+                      type: number
+                      description: Latitude of the order location
+                    lng:
+                      type: number
+                      description: Longitude of the order location
+                  required:
+                    - lat
+                    - lng
+              required:
+                - duration
+                - range
+                - intensity
+                - userId
+                - location
+              additionalProperties: false
       responses:
         "201":
           description: Order options set successfully
@@ -224,8 +228,8 @@ paths:
                   type: string
                   description: Identifier for the user
                 subscriptionId:
-                    type: integer
-                    description: Identifier for the subscription
+                  type: integer
+                  description: Identifier for the subscription
               required:
                 - userId
                 - subscriptionId
@@ -302,7 +306,19 @@ components:
     CreateOrderRequest:
       type: object
       properties:
-        userId:
+        orderId:
+          type: string
+          description: Unique identifier for the order
+        itemIds:
+          type: array
+          items:
+            type: string
+          description: List of item IDs included in the order
+        totalPrice:
+          type: number
+          format: float
+          description: Total price of the order
+        customerId:
           type: string
           description: Unique identifier for the customer placing the order
         location:
@@ -331,7 +347,7 @@ components:
       required:
         - range
         - intensity
-        - userId
+        - customerId
         - location
         - duration
 
