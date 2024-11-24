@@ -21,12 +21,7 @@ public class CreateOrder implements UseCase<CreateOrderInput> {
     public void execute(CreateOrderInput input) {
         Location location = new Location(input.getLatitude(), input.getLongitude());
 
-        Intensity intensity;
-        try {
-            intensity = Intensity.valueOf(input.getIntensity().toUpperCase());
-        } catch (IllegalArgumentException e) {
-            intensity = Intensity.LOW;
-        }
+        Intensity intensity = Intensity.fromString(String.valueOf(input.getIntensity()));
 
         LocalDateTime startTime = input.getStartingTime();
         LocalDateTime endTime = input.getEndTime();
