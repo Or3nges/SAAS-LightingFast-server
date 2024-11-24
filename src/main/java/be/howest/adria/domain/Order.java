@@ -2,6 +2,7 @@ package be.howest.adria.domain;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.Objects;
 
 public class Order {
     private String orderId;
@@ -12,16 +13,16 @@ public class Order {
     private int duration;
 
     public Order(Location location, Intensity intensity, LocalDateTime startTime, LocalDateTime endTime) {
-        this.location = location;
-        this.intensity = intensity;
-        this.startTime = startTime;
-        this.endTime = endTime;
+        this.location = Objects.requireNonNull(location, "Location cannot be null");
+        this.intensity = Objects.requireNonNull(intensity, "Intensity cannot be null");
+        this.startTime = Objects.requireNonNull(startTime, "Start time cannot be null");
+        this.endTime = Objects.requireNonNull(endTime, "End time cannot be null");
         this.duration = (int) Duration.between(startTime, endTime).getSeconds();
     }
 
     public Order(Location location, Intensity intensity, int duration) {
-        this.location = location;
-        this.intensity = intensity;
+        this.location = Objects.requireNonNull(location, "Location cannot be null");
+        this.intensity = Objects.requireNonNull(intensity, "Intensity cannot be null");
         this.startTime = LocalDateTime.now();
         this.endTime = this.startTime.plusSeconds(duration);
         this.duration = duration;
