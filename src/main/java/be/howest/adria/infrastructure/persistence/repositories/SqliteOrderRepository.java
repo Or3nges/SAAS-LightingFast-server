@@ -3,6 +3,7 @@ package be.howest.adria.infrastructure.persistence.repositories;
 import be.howest.adria.application.contracts.repositories.OrderRepository;
 import be.howest.adria.domain.Order;
 import be.howest.adria.domain.Subscription;
+import be.howest.adria.infrastructure.persistence.repositories.mappers.OrderMapper;
 import be.howest.adria.infrastructure.persistence.shared.utils.JdbcConnection;
 
 import java.sql.Connection;
@@ -93,7 +94,18 @@ public class SqliteOrderRepository implements OrderRepository {
             try (ResultSet resultSet = statement.executeQuery()) {
                 if (resultSet.next()) {
                     LOGGER.log(Level.INFO, "Found subscription for ID: {0}", subscriptionId);
-                    return Subscription.fromResultSet(resultSet);
+                    return new Subscription(
+                            resultSet.getInt("subscriptionId"),
+                            resultSet.getString("subscriptionType"),
+                            resultSet.getString("subscriptionPlan"),
+                            resultSet.getInt("hours"),
+                            resultSet.getInt("range"),
+                            resultSet.getString("intensity"),
+                            resultSet.getString("extraInformation"),
+                            resultSet.getString("requestInformation"),
+                            resultSet.getString("subscriptionSupport"),
+                            resultSet.getBigDecimal("price")
+                    );
                 } else {
                     throw new SQLException("Subscription not found for the given subscription ID");
                 }
@@ -129,23 +141,6 @@ public class SqliteOrderRepository implements OrderRepository {
         } catch (SQLException e) {
             LOGGER.log(Level.SEVERE, "Failed to save order: {0}", order);
             throw new IllegalStateException("Failed to save order", e);
-        }
-    }
-
-    public boolean userExists(String userId) {
-        LOGGER.log(Level.INFO, "Executing query to check if user exists: {0}", userId);
-        try (Connection connection = jdbcConnection.getConnection();
-             PreparedStatement statement = connection.prepareStatement(QRY_USER_EXISTS)) {
-            statement.setString(1, userId);
-
-            try (ResultSet resultSet = statement.executeQuery()) {
-                boolean exists = resultSet.next();
-                LOGGER.log(Level.INFO, "User exists: {0}", exists);
-                return exists;
-            }
-        } catch (SQLException e) {
-            LOGGER.log(Level.SEVERE, "Failed to check if user exists: {0}", userId);
-            throw new IllegalStateException("Failed to check if user exists", e);
         }
     }
 }
