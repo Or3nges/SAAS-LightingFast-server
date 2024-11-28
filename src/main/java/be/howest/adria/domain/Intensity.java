@@ -3,33 +3,33 @@ package be.howest.adria.domain;
 public enum Intensity {
     LOW(40), MEDIUM(60), HIGH(80), ULTRA_HIGH(100);
 
-    private final int percentage;
+    private final int maxPercentage;
 
-    Intensity(int percentage) {
-        this.percentage = percentage;
+    Intensity(int maxPercentage) {
+        this.maxPercentage = maxPercentage;
     }
 
-    public int getPercentage() {
-        return percentage;
-    }
-
-    public static Intensity fromString(String intensity) {
-        try {
-            return Intensity.valueOf(intensity.toUpperCase());
-        } catch (IllegalArgumentException e) {
-            return LOW;
-        }
+    public int getMaxPercentage() {
+        return maxPercentage;
     }
 
     public static boolean isValidIntensity(int intensity) {
         return intensity >= 1 && intensity <= 100;
     }
 
-    public static int parseIntensity(String intensity) {
-        if (intensity.endsWith("%")) {
-            return Integer.parseInt(intensity.substring(0, intensity.length() - 1));
+    public static Intensity getIntensityLevel(int intensity) {
+        if (intensity <= LOW.getMaxPercentage()) {
+            return LOW;
+        } else if (intensity <= MEDIUM.getMaxPercentage()) {
+            return MEDIUM;
+        } else if (intensity <= HIGH.getMaxPercentage()) {
+            return HIGH;
         } else {
-            return Integer.parseInt(intensity);
+            return ULTRA_HIGH;
         }
+    }
+
+    public static boolean isWithinMaxIntensity(int intensity, Intensity level) {
+        return intensity <= level.getMaxPercentage();
     }
 }
