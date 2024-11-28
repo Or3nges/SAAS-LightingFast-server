@@ -306,19 +306,7 @@ components:
     CreateOrderRequest:
       type: object
       properties:
-        orderId:
-          type: string
-          description: Unique identifier for the order
-        itemIds:
-          type: array
-          items:
-            type: string
-          description: List of item IDs included in the order
-        totalPrice:
-          type: number
-          format: float
-          description: Total price of the order
-        customerId:
+        userId:
           type: string
           description: Unique identifier for the customer placing the order
         location:
@@ -347,7 +335,7 @@ components:
       required:
         - range
         - intensity
-        - customerId
+        - userId
         - location
         - duration
 
