@@ -9,13 +9,14 @@ import java.time.LocalDateTime;
 
 public class OrderMapper implements ResultSetMapper<Order> {
 
-    private static final String ORDER_ID = "id";
+    private static final String ORDER_ID = "orderId";
     private static final String LOCATION_LATITUDE = "latitude";
     private static final String LOCATION_LONGITUDE = "longitude";
     private static final String INTENSITY = "intensity";
-    private static final String START_TIME = "start_time";
-    private static final String END_TIME = "end_time";
-    private static final String DURATION = "duration";
+    private static final String START_TIME = "startingtime";
+    private static final String END_TIME = "end_time"; // Assuming this column exists
+    private static final String RANGE = "range";
+    private static final String USER_ID = "userId"; // Assuming this column exists
 
     @Override
     public Order map(ResultSet resultSet) throws SQLException {
@@ -29,10 +30,9 @@ public class OrderMapper implements ResultSetMapper<Order> {
         Intensity intensity = Intensity.valueOf(resultSet.getString(INTENSITY)); // Assuming Intensity is an enum
         LocalDateTime startTime = resultSet.getTimestamp(START_TIME).toLocalDateTime();
         LocalDateTime endTime = resultSet.getTimestamp(END_TIME).toLocalDateTime();
-        int duration = resultSet.getInt(DURATION);
+        int range = resultSet.getInt(RANGE);
+        String userId = resultSet.getString(USER_ID);
 
-        Order order = new Order(location, intensity, startTime, endTime);
-        order.setOrderId(orderId);
-        return order;
+        return new Order(location, intensity, startTime, endTime, range, userId);
     }
 }
