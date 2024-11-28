@@ -1,6 +1,5 @@
 package be.howest.adria.main;
 
-import java.io.IOException;
 
 import be.howest.adria.infrastructure.persistence.PersistenceModule;
 import be.howest.adria.infrastructure.pushnotifications.PushNotificationModule;
@@ -16,9 +15,9 @@ public class Main {
       PersistenceModule.init(config);
       PushNotificationModule.init(config);
       WebApiModule.init(config,
-          WebApiControllerFactory.instance()::createController,
-          PushServer.instance());
-    } catch (IOException e) {
+              WebApiControllerFactory.instance()::createController,
+              PushServer.instance());
+    } catch (Exception e) {
       throw new IllegalStateException("Failed to initialize application", e);
     }
   }
@@ -27,3 +26,4 @@ public class Main {
     WebApiModule.tearDown();
   }
 }
+
