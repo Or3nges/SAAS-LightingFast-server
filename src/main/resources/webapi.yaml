@@ -97,9 +97,11 @@ paths:
                   properties:
                     lat:
                       type: number
+                      format: double
                       description: Latitude of the order location
                     lng:
                       type: number
+                      format: double
                       description: Longitude of the order location
                   required:
                     - lat
