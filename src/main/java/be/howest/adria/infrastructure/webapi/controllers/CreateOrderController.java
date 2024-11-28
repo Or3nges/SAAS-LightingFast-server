@@ -45,13 +45,12 @@ public class CreateOrderController implements Controller<Request> {
         LocalDateTime startDateTime = LocalDateTime.now();
         LocalDateTime endDateTime = startDateTime.plus(duration, ChronoUnit.MINUTES);
 
-        CreateOrderInput input = new CreateOrderInput(latitude, longitude, range, intensity, userId, startDateTime, endDateTime);
-
+        CreateOrderInput input = new CreateOrderInput(userId, latitude, longitude, intensity, startDateTime, range, duration);
         try {
             createOrderUseCase.execute(input);
             LOGGER.log(Level.INFO, "Order created successfully");
         } catch (Exception e) {
-            LOGGER.log(Level.SEVERE, "Failed to create order", e);
+            LOGGER.log(Level.SEVERE, "Failed to create order with input: " + input, e);
             throw new RuntimeException("Failed to create order", e);
         }
     }
