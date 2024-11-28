@@ -6,6 +6,7 @@ import be.howest.adria.domain.Subscription;
 import java.util.UUID;
 
 public interface OrderRepository {
-    void save(Order order);
     Subscription findSubscriptionByUserId(UUID userId);
+    void save(Order order);
+    int findOrderId(Order order);
 }
