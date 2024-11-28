@@ -88,7 +88,7 @@ public class WebApiControllerFactory {
         CreateOrderPresenter outputPort = new CreateOrderPresenter(responseHandler);
 
         LOGGER.log(Level.INFO, "Creating CreateOrder use case");
-        CreateOrder useCase = new CreateOrder(userRepository, orderRepository, outputPort);
+        CreateOrder useCase = new CreateOrder(orderRepository, outputPort);
 
         LOGGER.log(Level.INFO, "Returning new CreateOrderController");
         return new CreateOrderController(useCase);

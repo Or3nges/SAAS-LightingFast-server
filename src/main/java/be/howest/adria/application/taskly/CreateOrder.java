@@ -1,7 +1,6 @@
 package be.howest.adria.application.taskly;
 
 import be.howest.adria.application.contracts.repositories.OrderRepository;
-import be.howest.adria.application.contracts.repositories.UserRepository;
 import be.howest.adria.application.contracts.usecases.OutputPort;
 import be.howest.adria.application.contracts.usecases.UseCase;
 import be.howest.adria.domain.Location;
@@ -20,7 +19,7 @@ public class CreateOrder implements UseCase<CreateOrderInput> {
     private final OrderRepository orderRepository;
     private final OutputPort<CreateOrderOutput> outputPort;
 
-    public CreateOrder(UserRepository userRepository, OrderRepository orderRepository, OutputPort<CreateOrderOutput> outputPort) {
+    public CreateOrder(OrderRepository orderRepository, OutputPort<CreateOrderOutput> outputPort) {
         this.orderRepository = orderRepository;
         this.outputPort = outputPort;
     }
@@ -68,7 +67,8 @@ public class CreateOrder implements UseCase<CreateOrderInput> {
             throw new RuntimeException("Failed to save order", e);
         }
 
-        outputPort.present(new CreateOrderOutput(order.getOrderId()));
+        int orderId = orderRepository.findOrderId(order);
+        outputPort.present(new CreateOrderOutput(String.valueOf(orderId)));
         LOGGER.log(Level.INFO, "CreateOrder execution completed for user ID: {0}", userId);
     }
 }
