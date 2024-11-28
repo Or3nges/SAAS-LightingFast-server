@@ -31,10 +31,10 @@ public class SqliteOrderRepository implements OrderRepository {
             VALUES (?, ?, ?, ?, ?);
             """;
 
-    private static final String QRY_USER_EXISTS = """
-            SELECT id
-            FROM users
-            WHERE id = ?;
+    private static final String QRY_FIND_ORDER_ID = """
+            SELECT orderId
+            FROM orders
+            WHERE latitude = ? AND longitude = ? AND intensity = ? AND startingtime = ? AND userid = ?;
             """;
 
     private final JdbcConnection jdbcConnection;
@@ -111,20 +111,28 @@ public class SqliteOrderRepository implements OrderRepository {
         }
     }
 
-    public boolean userExists(String userId) {
-        LOGGER.log(Level.INFO, "Executing query to check if user exists: {0}", userId);
+    @Override
+    public int findOrderId(Order order) {
+        LOGGER.log(Level.INFO, "Executing query to find order ID for order: {0}", order);
         try (Connection connection = jdbcConnection.getConnection();
-             PreparedStatement statement = connection.prepareStatement(QRY_USER_EXISTS)) {
-            statement.setString(1, userId);
+             PreparedStatement statement = connection.prepareStatement(QRY_FIND_ORDER_ID)) {
+
+            statement.setDouble(1, order.getLocation().getLatitude());
+            statement.setDouble(2, order.getLocation().getLongitude());
+            statement.setString(3, order.getIntensity().name());
+            statement.setTimestamp(4, java.sql.Timestamp.valueOf(order.getStartTime()));
+            statement.setString(5, order.getUserId());
 
             try (ResultSet resultSet = statement.executeQuery()) {
-                boolean exists = resultSet.next();
-                LOGGER.log(Level.INFO, "User exists: {0}", exists);
-                return exists;
+                if (resultSet.next()) {
+                    return resultSet.getInt("orderId");
+                } else {
+                    throw new SQLException("Order ID not found for the given order details");
+                }
             }
         } catch (SQLException e) {
-            LOGGER.log(Level.SEVERE, "Failed to check if user exists: {0}", userId);
-            throw new IllegalStateException("Failed to check if user exists", e);
+            LOGGER.log(Level.SEVERE, "Failed to find order ID for order: {0}", order);
+            throw new IllegalStateException("Failed to find order ID for order", e);
         }
     }
 }
