@@ -41,7 +41,23 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/Subscription"
+              type: object
+              properties:
+                endpoint:
+                  type: string
+                  description: URL to receive notifications
+                keys:
+                  type: object
+                  properties:
+                    p256dh:
+                      type: string
+                      description: Public key for encryption
+                    auth:
+                      type: string
+                      description: Authentication secret
+              required:
+                - endpoint
+                - keys
       responses:
         "201":
           description: Subscription successful
@@ -252,11 +268,6 @@ components:
           type: number
           format: float
           description: Price of the subscription plan
-        endpoint:
-          type: string
-          description: The endpoint URL for the push subscription.
-        keys:
-          $ref: '#/components/schemas/Keys'
       required:
         - subscriptionId
         - subscriptionType
@@ -266,20 +277,6 @@ components:
         - intensity
         - subscriptionSupport
         - price
-        - endpoint
-        - keys
-    Keys:
-      type: object
-      required:
-        - p256dh
-        - auth
-      properties:
-        p256dh:
-          type: string
-          description: User agent public key.
-        auth:
-          type: string
-          description: Authentication secret.
 
     CreateUserRequest:
       type: object
