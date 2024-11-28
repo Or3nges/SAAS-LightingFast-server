@@ -4,22 +4,26 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 public class CreateOrderInput {
-    private final double latitude;
-    private final double longitude;
-    private final int range;
-    private final int intensity;
-    private final UUID userId;
-    private final LocalDateTime startingTime;
-    private final LocalDateTime endTime;
+    private UUID userId;
+    private double latitude;
+    private double longitude;
+    private int intensity;
+    private LocalDateTime startingTime;
+    private int range;
+    private int duration;
 
-    public CreateOrderInput(double latitude, double longitude, int range, int intensity, UUID userId, LocalDateTime startingTime, LocalDateTime endTime) {
+    public CreateOrderInput(UUID userId, double latitude, double longitude, int intensity, LocalDateTime startingTime, int range, int duration) {
+        this.userId = userId;
         this.latitude = latitude;
         this.longitude = longitude;
-        this.range = range;
         this.intensity = intensity;
-        this.userId = userId;
         this.startingTime = startingTime;
-        this.endTime = endTime;
+        this.range = range;
+        this.duration = duration;
+    }
+
+    public UUID getUserId() {
+        return userId;
     }
 
     public double getLatitude() {
@@ -30,23 +34,19 @@ public class CreateOrderInput {
         return longitude;
     }
 
-    public int getRange() {
-        return range;
-    }
-
     public int getIntensity() {
         return intensity;
-    }
-
-    public UUID getUserId() {
-        return userId;
     }
 
     public LocalDateTime getStartingTime() {
         return startingTime;
     }
 
-    public LocalDateTime getEndTime() {
-        return endTime;
+    public int getRange() {
+        return range;
+    }
+
+    public int getDuration() {
+        return duration;
     }
 }
