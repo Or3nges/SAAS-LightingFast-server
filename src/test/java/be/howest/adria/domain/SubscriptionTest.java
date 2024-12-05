@@ -18,5 +18,10 @@ public class SubscriptionTest {
         assertEquals("Basic", subscription.getSubscriptionType());
         assertEquals(10, subscription.getHours());
     }
-
+    @Test
+    void testSetSubscriptionId() {
+        Subscription subscription = new Subscription(1);
+        subscription.setSubscriptionId(2);
+        assertEquals(2, subscription.getSubscriptionId());
+    }
 }
