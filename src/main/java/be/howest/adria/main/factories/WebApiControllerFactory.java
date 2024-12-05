@@ -80,9 +80,17 @@ public class WebApiControllerFactory {
 
     private Controller<Request> createCreateOrderController(RoutingContext ctx) {
         LOGGER.log(Level.INFO, "Creating CreateOrderController");
+
+        LOGGER.log(Level.INFO, "Creating CreateOrderResponseHandler");
         CreateOrderResponseHandler responseHandler = new CreateOrderResponseHandler(ctx);
+
+        LOGGER.log(Level.INFO, "Creating CreateOrderPresenter");
         CreateOrderPresenter outputPort = new CreateOrderPresenter(responseHandler);
+
+        LOGGER.log(Level.INFO, "Creating CreateOrder use case");
         CreateOrder useCase = new CreateOrder(orderRepository, outputPort);
+
+        LOGGER.log(Level.INFO, "Returning new CreateOrderController");
         return new CreateOrderController(useCase);
     }
 

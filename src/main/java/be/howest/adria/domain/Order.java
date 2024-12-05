@@ -2,41 +2,25 @@ package be.howest.adria.domain;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 public class Order {
-    private String orderId;
-    private Location location;
-    private Intensity intensity;
-    private LocalDateTime startTime;
-    private LocalDateTime endTime;
-    private int duration;
+    private final String orderId;
+    private final Location location;
+    private final Intensity intensity;
+    private final LocalDateTime startTime;
+    private final LocalDateTime endTime;
+    private final int range;
+    private final String userId;
 
-    public Order(Location location, Intensity intensity, LocalDateTime startTime, LocalDateTime endTime) {
+    public Order(Location location, Intensity intensity, LocalDateTime startTime, LocalDateTime endTime, int range, String userId) {
+        this.orderId = UUID.randomUUID().toString();
         this.location = location;
         this.intensity = intensity;
         this.startTime = startTime;
         this.endTime = endTime;
-        this.duration = (int) Duration.between(startTime, endTime).getSeconds();
-    }
-
-    public Order(Location location, Intensity intensity, int duration) {
-        this.location = location;
-        this.intensity = intensity;
-        this.startTime = LocalDateTime.now();
-        this.endTime = this.startTime.plusSeconds(duration);
-        this.duration = duration;
-    }
-
-    public void setOrderId(String orderId) {
-        this.orderId = orderId;
-    }
-
-    public static Order create(Location location, Intensity intensity, LocalDateTime startTime, LocalDateTime endTime) {
-        return new Order(location, intensity, startTime, endTime);
-    }
-
-    public static Order createWithDuration(Location location, Intensity intensity, int duration) {
-        return new Order(location, intensity, duration);
+        this.range = range;
+        this.userId = userId;
     }
 
     public String getOrderId() {
@@ -59,8 +43,12 @@ public class Order {
         return endTime;
     }
 
-    public int getDuration() {
-        return duration;
+    public int getRange() {
+        return range;
+    }
+
+    public String getUserId() {
+        return userId;
     }
 
     public long getDurationSeconds() {
@@ -68,12 +56,6 @@ public class Order {
     }
 
     public boolean overlapsWith(Order other) {
-        return this.location.equals(other.location) &&
-                (this.startTime.isBefore(other.endTime) && other.startTime.isBefore(this.endTime));
-    }
-
-    public void endOrder() {
-        this.endTime = LocalDateTime.now();
-        this.duration = (int) Duration.between(startTime, endTime).getSeconds();
+        return startTime.isBefore(other.endTime) && endTime.isAfter(other.startTime);
     }
 }

@@ -1,10 +1,12 @@
 package be.howest.adria.application.contracts.repositories;
 
 import be.howest.adria.domain.Order;
-import java.util.List;
+import be.howest.adria.domain.Subscription;
+
+import java.util.UUID;
 
 public interface OrderRepository {
-    List<Order> findAll();
+    Subscription findSubscriptionByUserId(UUID userId);
     void save(Order order);
-
+    int findOrderId(Order order);
 }

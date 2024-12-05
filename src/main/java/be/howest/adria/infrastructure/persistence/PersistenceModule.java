@@ -6,7 +6,6 @@ import be.howest.adria.infrastructure.persistence.repositories.SqliteGetAllSubsc
 import be.howest.adria.infrastructure.persistence.repositories.SqliteOrderRepository;
 import be.howest.adria.infrastructure.persistence.repositories.SqliteUserRepository;
 import be.howest.adria.infrastructure.persistence.repositories.SqliteUserSubscriptionRepository;
-import be.howest.adria.infrastructure.persistence.repositories.mappers.OrderMapper;
 import be.howest.adria.infrastructure.persistence.repositories.mappers.SubscriptionsMapper;
 import be.howest.adria.infrastructure.persistence.shared.utils.JdbcConnection;
 import be.howest.adria.infrastructure.shared.utils.Config;
@@ -28,7 +27,7 @@ public class PersistenceModule {
   private static void buildRepositories() {
     SqliteGetAllSubscriptions.initialize(JdbcConnection.instance(), new SubscriptionsMapper());
     SqliteUserRepository.initialize(JdbcConnection.instance());
-    SqliteOrderRepository.initialize(JdbcConnection.instance(), new OrderMapper());
+    SqliteOrderRepository.initialize(JdbcConnection.instance());
     SqliteUserSubscriptionRepository.initialize(JdbcConnection.instance());
   }
 

@@ -3,9 +3,6 @@ package be.howest.adria.application.taskly;
 import be.howest.adria.application.contracts.repositories.SubscriptionRepository;
 import be.howest.adria.application.contracts.usecases.OutputPort;
 import be.howest.adria.application.contracts.usecases.UseCase;
-import be.howest.adria.domain.Subscription;
-
-import java.util.List;
 
 public class GetAllSubscriptions implements UseCase<Void> {
 

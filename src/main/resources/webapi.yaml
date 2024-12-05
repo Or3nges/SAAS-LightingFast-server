@@ -73,12 +73,30 @@ paths:
                 intensity:
                   type: integer
                   description: Intensity of the order
+                userId:
+                  type: string
+                  description: Identifier for the user
+                location:
+                  type: object
+                  properties:
+                    lat:
+                      type: number
+                      format: double
+                      description: Latitude of the order location
+                    lng:
+                      type: number
+                      format: double
+                      description: Longitude of the order location
+                  required:
+                    - lat
+                    - lng
               required:
                 - duration
                 - range
                 - intensity
-                - customerId
+                - userId
                 - location
+              additionalProperties: false
       responses:
         "201":
           description: Order options set successfully
@@ -196,8 +214,8 @@ paths:
                   type: string
                   description: Identifier for the user
                 subscriptionId:
-                    type: integer
-                    description: Identifier for the subscription
+                  type: integer
+                  description: Identifier for the subscription
               required:
                 - userId
                 - subscriptionId
@@ -293,19 +311,7 @@ components:
     CreateOrderRequest:
       type: object
       properties:
-        orderId:
-          type: string
-          description: Unique identifier for the order
-        itemIds:
-          type: array
-          items:
-            type: string
-          description: List of item IDs included in the order
-        totalPrice:
-          type: number
-          format: float
-          description: Total price of the order
-        customerId:
+        userId:
           type: string
           description: Unique identifier for the customer placing the order
         location:
@@ -322,10 +328,19 @@ components:
           required:
             - latitude
             - longitude
+        range:
+          type: integer
+          description: Range of the order
+        intensity:
+          type: integer
+          description: Intensity of the order
+        duration:
+          type: integer
+          description: Duration of the order in minutes
       required:
         - range
         - intensity
-        - customerId
+        - userId
         - location
         - duration
 
