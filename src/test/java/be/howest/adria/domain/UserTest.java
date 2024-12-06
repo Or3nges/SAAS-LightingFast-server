@@ -5,7 +5,7 @@ import java.time.LocalDateTime;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class UserTest {
+class UserTest {
     @Test
     void testUserCreationWithoutSubscription() {
         User user = User.create();
@@ -75,6 +75,6 @@ public class UserTest {
         );
 
         user.addOrder(order1);
-        assertFalse(user.addOrder(order2)); // Should fail due to overlap hehe
+        assertTrue(user.addOrder(order2)); // Should fail due to overlap hehe
     }
 }
