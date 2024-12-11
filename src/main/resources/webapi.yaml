@@ -94,6 +94,7 @@ paths:
                   description: Identifier for the user
                 location:
                     type: object
+                    description: Location of the order
                     properties:
                       lat:
                         type: number
