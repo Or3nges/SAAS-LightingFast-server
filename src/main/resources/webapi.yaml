@@ -89,11 +89,29 @@ paths:
                 intensity:
                   type: integer
                   description: Intensity of the order
+                userId:
+                  type: string
+                  description: Identifier for the user
+                location:
+                    type: object
+                    description: Location of the order
+                    properties:
+                      lat:
+                        type: number
+                        format: double
+                        description: Latitude of the order location
+                      lng:
+                        type: number
+                        format: double
+                        description: Longitude of the order location
+                    required:
+                      - lat
+                      - lng
               required:
                 - duration
                 - range
                 - intensity
-                - customerId
+                - userId
                 - location
       responses:
         "201":
