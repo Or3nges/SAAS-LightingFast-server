@@ -1,94 +1,146 @@
 package be.howest.adria.domain;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class OrderTest {
+class OrderTest {
+    private Location location;
+    private Intensity intensity;
+    private LocalDateTime now;
+
+    @BeforeEach
+    void setUp() {
+        location = new Location(51.0, 4.0);
+        intensity = Intensity.HIGH;
+        now = LocalDateTime.now();
+    }
+
     @Test
     void testOrderCreation() {
-        Location location = new Location(51.0, 4.0);
-        Intensity intensity = Intensity.HIGH;
+        // Arrange
+        Order order = new Order(location, intensity, now, now.plusHours(1), 50, "user123");
 
-        Order order = new Order(
-                location,
-                intensity,
-                LocalDateTime.now(),
-                LocalDateTime.now().plusHours(1),
-                50,
-                "user123"
-        );
-
+        // Act & Assert
         assertNotNull(order.getOrderId());
         assertEquals(location, order.getLocation());
         assertEquals(intensity, order.getIntensity());
         assertEquals(50, order.getRange());
+        assertEquals("user123", order.getUserId());
     }
+
     @Test
     void testOrderDuration() {
-        LocalDateTime startTime = LocalDateTime.now();
-        LocalDateTime endTime = startTime.plusHours(1);
+        // Arrange
+        Order order = new Order(location, intensity, now, now.plusHours(1), 50, "yaya19");
 
-        Order order = new Order(
-                new Location(51.0, 4.0),
-                Intensity.HIGH,
-                startTime,
-                endTime,
-                50,
-                "yaya19"
-        );
-
+        // Act & Assert
         assertEquals(3600, order.getDurationSeconds());
     }
+
     @Test
     void testOrderOverlap() {
-        LocalDateTime now = LocalDateTime.now();
+        // Arrange
+        Order order1 = new Order(location, intensity, now, now.plusHours(1), 50, "yaya19");
+        Order order2 = new Order(location, intensity, now.plusMinutes(30), now.plusHours(1).plusMinutes(30), 50, "yayab19");
 
-        Order order1 = new Order(
-                new Location(51.0, 4.0),
-                Intensity.HIGH,
-                now,
-                now.plusHours(1),
-                50,
-                "yaya19"
-        );
-
-        Order order2 = new Order(
-                new Location(51.0, 4.0),
-                Intensity.HIGH,
-                now.plusMinutes(30),
-                now.plusHours(1).plusMinutes(30),
-                50,
-                "yayab19"
-        );
-
+        // Act & Assert
         assertTrue(order1.overlapsWith(order2));
     }
 
     @Test
     void testOrderNoOverlap() {
-        LocalDateTime now = LocalDateTime.now();
+        // Arrange
+        Order order1 = new Order(location, intensity, now, now.plusHours(1), 50, "yaya19");
+        Order order2 = new Order(location, intensity, now.plusHours(1).plusMinutes(1), now.plusHours(2), 50, "yaya19");
 
-        Order order1 = new Order(
-                new Location(51.0, 4.0),
-                Intensity.HIGH,
-                now,
-                now.plusHours(1),
-                50,
-                "yaya19"
-        );
-
-        Order order2 = new Order(
-                new Location(51.0, 4.0),
-                Intensity.HIGH,
-                now.plusHours(1).plusMinutes(1),
-                now.plusHours(2),
-                50,
-                "yaya19"
-        );
-
+        // Act & Assert
         assertFalse(order1.overlapsWith(order2));
+    }
+
+    @Test
+    void testOrderOverlapSameStartEnd() {
+        // Arrange
+        Order order1 = new Order(location, intensity, now, now.plusHours(1), 50, "yaya19");
+        Order order2 = new Order(location, intensity, now, now.plusHours(1), 50, "yayab19");
+
+        // Act & Assert
+        assertTrue(order1.overlapsWith(order2));
+    }
+
+    @Test
+    void testOrderOverlapStartEqualsEnd() {
+        // Arrange
+        Order order1 = new Order(location, intensity, now, now.plusHours(1), 50, "yaya19");
+        Order order2 = new Order(location, intensity, now.plusHours(1), now.plusHours(2), 50, "yayab19");
+
+        // Act & Assert
+        assertFalse(order1.overlapsWith(order2));
+    }
+
+    @Test
+    void testGetOrderId() {
+        // Arrange
+        Order order = new Order(location, intensity, now, now.plusHours(1), 50, "user123");
+
+        // Act & Assert
+        assertNotNull(order.getOrderId());
+    }
+
+    @Test
+    void testGetLocation() {
+        // Arrange
+        Order order = new Order(location, intensity, now, now.plusHours(1), 50, "user123");
+
+        // Act & Assert
+        assertEquals(location, order.getLocation());
+    }
+
+    @Test
+    void testGetIntensity() {
+        // Arrange
+        Order order = new Order(location, intensity, now, now.plusHours(1), 50, "user123");
+
+        // Act & Assert
+        assertEquals(intensity, order.getIntensity());
+    }
+
+    @Test
+    void testGetStartTime() {
+        // Arrange
+        Order order = new Order(location, intensity, now, now.plusHours(1), 50, "user123");
+
+        // Act & Assert
+        assertEquals(now, order.getStartTime());
+    }
+
+    @Test
+    void testGetEndTime() {
+        // Arrange
+        Order order = new Order(location, intensity, now, now.plusHours(1), 50, "user123");
+
+        // Act & Assert
+        assertEquals(now.plusHours(1), order.getEndTime());
+    }
+
+    @Test
+    void testGetRange() {
+        // Arrange
+        Order order = new Order(location, intensity, now, now.plusHours(1), 50, "user123");
+
+        // Act & Assert
+        assertEquals(50, order.getRange());
+    }
+
+    @Test
+    void testGetUserId() {
+        // Arrange
+        Order order = new Order(location, intensity, now, now.plusHours(1), 50, "user123");
+
+        // Act & Assert
+        assertEquals("user123", order.getUserId());
     }
 }
