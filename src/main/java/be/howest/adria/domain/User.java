@@ -5,16 +5,15 @@ import java.util.List;
 import java.util.UUID;
 
 public class User {
-    private final UUID id;
-    private List<Order> orders;
-    private int secondsOfUsedTime;
+    private UUID id;
     private Subscription subscription;
+    private List<Order> orders;
+
 
     private User(UUID id, Subscription subscription) {
         this.id = id;
         this.subscription = subscription;
         this.orders = new ArrayList<>();
-        this.secondsOfUsedTime = 0;
     }
 
     public static User create() {
@@ -33,14 +32,6 @@ public class User {
         return id;
     }
 
-    public List<Order> getOrders() {
-        return orders;
-    }
-
-    public int getSecondsOfUsedTime() {
-        return secondsOfUsedTime;
-    }
-
     public Subscription getSubscription() {
         return subscription;
     }
@@ -50,40 +41,29 @@ public class User {
     }
 
     public void setSubscriptionId(int subscriptionId) {
-        if (this.subscription == null) {
-            this.subscription = new Subscription(subscriptionId);
-        } else {
+        if (this.subscription != null) {
             this.subscription.setSubscriptionId(subscriptionId);
         }
     }
 
+    public List<Order> getOrders() {
+        return orders;
+    }
+
     public int getRemainingAllowedTimeInSeconds() {
-        if (subscription == null) {
-            return 0;
+        if (subscription == null || subscription.isUnlimited()) {
+            return Integer.MAX_VALUE; // Representing infinite time
         }
-        int maxAllowedSeconds = (subscription.getHours() * 3600);
-        return Math.max(0, maxAllowedSeconds - secondsOfUsedTime);
+        return subscription.getHours() * 3600;
     }
 
-    public boolean addOrder(Order newOrder) {
-        if (canCreateOrder(newOrder)) {
-            orders.add(newOrder);
-            return true;
-        }
-        return false;
-    }
-
-    private boolean canCreateOrder(Order newOrder) {
-        return getRemainingAllowedTimeInSeconds() >= newOrder.getDurationSeconds() &&
-                !hasOverlappingOrder(newOrder);
-    }
-
-    private boolean hasOverlappingOrder(Order newOrder) {
-        for (Order order : orders) {
-            if (order.getLocation().equals(newOrder.getLocation()) && order.overlapsWith(newOrder)) {
-                return true;
+    public boolean addOrder(Order order) {
+        if (subscription != null && !subscription.isUnlimited()) {
+            long totalOrderTime = orders.stream().mapToLong(Order::getDurationSeconds).sum();
+            if (totalOrderTime + order.getDurationSeconds() > getRemainingAllowedTimeInSeconds()) {
+                return false;
             }
         }
-        return false;
+        return orders.add(order);
     }
 }
