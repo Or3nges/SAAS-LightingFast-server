@@ -2,6 +2,7 @@ package be.howest.adria.application.taskly;
 
 import be.howest.adria.application.contracts.usecases.MockOutputPort;
 import be.howest.adria.infrastructure.repositories.MockSubscriptionRepository;
+import be.howest.adria.domain.Intensity;
 import be.howest.adria.domain.Subscription;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -26,8 +27,8 @@ class GetAllSubscriptionsTest {
     @Test
     void testExecute() {
         // Arrange
-        Subscription subscription1 = new Subscription(1, "TypeA", "PlanA", 10, 100, "High", "Extra1", "Request1", "Support1", BigDecimal.valueOf(99.99));
-        Subscription subscription2 = new Subscription(2, "TypeB", "PlanB", 20, 200, "Medium", "Extra2", "Request2", "Support2", BigDecimal.valueOf(199.99));
+        Subscription subscription1 = new Subscription(1, "TypeA", "PlanA", 10, 100, Intensity.HIGH, "Extra1", "Request1", "Support1", BigDecimal.valueOf(99.99));
+        Subscription subscription2 = new Subscription(2, "TypeB", "PlanB", 20, 200, Intensity.MEDIUM, "Extra2", "Request2", "Support2", BigDecimal.valueOf(199.99));
 
         mockSubscriptionRepository.addSubscription(subscription1);
         mockSubscriptionRepository.addSubscription(subscription2);
