@@ -35,8 +35,17 @@ public class MockUserRepository implements UserRepository {
         }
     }
 
-    public Map<UUID, User> getAllUsers() {
-        return users;
+    // Add user using the public User.create() method
+    public void addUser(UUID id, Subscription subscription) {
+        User user = User.create(id, subscription);
+        users.put(user.getId(), user);
+    }
+
+    public User getUserById(UUID userId) {
+        return users.get(userId);
+    }
+
+    public void clearUsers() {
+        users.clear();
     }
 }
-
