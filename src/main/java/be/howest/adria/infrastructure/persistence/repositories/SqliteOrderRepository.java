@@ -3,7 +3,7 @@ package be.howest.adria.infrastructure.persistence.repositories;
 import be.howest.adria.application.contracts.repositories.OrderRepository;
 import be.howest.adria.domain.Order;
 import be.howest.adria.domain.Subscription;
-import be.howest.adria.infrastructure.persistence.repositories.mappers.OrderMapper;
+import be.howest.adria.infrastructure.persistence.repositories.mappers.SubscriptionsMapper;
 import be.howest.adria.infrastructure.persistence.shared.utils.JdbcConnection;
 
 import java.sql.Connection;
@@ -38,11 +38,11 @@ public class SqliteOrderRepository implements OrderRepository {
             """;
 
     private final JdbcConnection jdbcConnection;
-    private final OrderMapper orderMapper;
+    private final SubscriptionsMapper subscriptionsMapper;
 
     private SqliteOrderRepository(JdbcConnection jdbcConnection) {
         this.jdbcConnection = jdbcConnection;
-        this.orderMapper = new OrderMapper();
+        this.subscriptionsMapper = new SubscriptionsMapper();
     }
 
     public static SqliteOrderRepository initialize(JdbcConnection jdbcConnection) {
@@ -69,18 +69,7 @@ public class SqliteOrderRepository implements OrderRepository {
             try (ResultSet resultSet = statement.executeQuery()) {
                 if (resultSet.next()) {
                     LOGGER.log(Level.INFO, "Found subscription for user ID: {0}", userId);
-                    return new Subscription(
-                            resultSet.getInt("subscriptionId"),
-                            resultSet.getString("subscriptionType"),
-                            resultSet.getString("subscriptionPlan"),
-                            resultSet.getInt("hours"),
-                            resultSet.getInt("range"),
-                            resultSet.getString("intensity"),
-                            resultSet.getString("extraInformation"),
-                            resultSet.getString("requestInformation"),
-                            resultSet.getString("subscriptionSupport"),
-                            resultSet.getBigDecimal("price")
-                    );
+                    return subscriptionsMapper.map(resultSet);
                 } else {
                     throw new SQLException("Subscription not found for the given user ID");
                 }
@@ -97,11 +86,7 @@ public class SqliteOrderRepository implements OrderRepository {
         try (Connection connection = jdbcConnection.getConnection();
              PreparedStatement insertOrderStatement = connection.prepareStatement(QRY_INSERT_ORDER)) {
 
-            insertOrderStatement.setDouble(1, order.getLocation().getLatitude());
-            insertOrderStatement.setDouble(2, order.getLocation().getLongitude());
-            insertOrderStatement.setString(3, order.getIntensity().name());
-            insertOrderStatement.setTimestamp(4, java.sql.Timestamp.valueOf(order.getStartTime()));
-            insertOrderStatement.setString(5, order.getUserId());
+            setOrderParameters(insertOrderStatement, order);
 
             int rowsInserted = insertOrderStatement.executeUpdate();
             LOGGER.log(Level.INFO, "Order saved successfully, rows inserted: {0}", rowsInserted);
@@ -117,11 +102,7 @@ public class SqliteOrderRepository implements OrderRepository {
         try (Connection connection = jdbcConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(QRY_FIND_ORDER_ID)) {
 
-            statement.setDouble(1, order.getLocation().getLatitude());
-            statement.setDouble(2, order.getLocation().getLongitude());
-            statement.setString(3, order.getIntensity().name());
-            statement.setTimestamp(4, java.sql.Timestamp.valueOf(order.getStartTime()));
-            statement.setString(5, order.getUserId());
+            setOrderParameters(statement, order);
 
             try (ResultSet resultSet = statement.executeQuery()) {
                 if (resultSet.next()) {
@@ -134,5 +115,13 @@ public class SqliteOrderRepository implements OrderRepository {
             LOGGER.log(Level.SEVERE, "Failed to find order ID for order: {0}", order);
             throw new IllegalStateException("Failed to find order ID for order", e);
         }
+    }
+
+    private void setOrderParameters(PreparedStatement statement, Order order) throws SQLException {
+        statement.setDouble(1, order.getLocation().getLatitude());
+        statement.setDouble(2, order.getLocation().getLongitude());
+        statement.setInt(3, order.getIntensity());
+        statement.setTimestamp(4, java.sql.Timestamp.valueOf(order.getStartTime()));
+        statement.setString(5, order.getUserId());
     }
 }
