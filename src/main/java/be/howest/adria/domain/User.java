@@ -86,13 +86,4 @@ public class User {
         }
         return false;
     }
-
-    @Override
-    public String toString() {
-        return "User{" +
-                "orders=" + orders +
-                ", id=" + id +
-                ", subscription=" + subscription +
-                '}';
-    }
 }
