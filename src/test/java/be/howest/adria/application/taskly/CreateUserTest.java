@@ -1,10 +1,9 @@
-package be.howest.adria.application;
+package be.howest.adria.application.taskly;
 
-import be.howest.adria.application.shared.MockCreateUserRepository;
-import be.howest.adria.application.shared.MockOutputPort;
-import be.howest.adria.application.taskly.CreateUser;
-import be.howest.adria.application.taskly.CreateUserOutput;
+import be.howest.adria.infrastructure.repositories.MockCreateUserRepository;
+import be.howest.adria.application.contracts.usecases.MockOutputPort;
 import be.howest.adria.domain.User;
+
 import be.howest.adria.application.contracts.EventNotifier;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -24,9 +23,8 @@ class CreateUserTest {
         mockCreateUserRepository = new MockCreateUserRepository();
         outputPort = new MockOutputPort<>();
 
-        EventNotifier mockEventNotifier = event -> {
-            System.out.println("Event published: " + event);
-        };
+        EventNotifier mockEventNotifier = event ->
+                System.out.println("Event published: " + event);
 
         createUser = new CreateUser(mockCreateUserRepository, outputPort, mockEventNotifier);
     }

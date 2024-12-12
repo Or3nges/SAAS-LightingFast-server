@@ -1,8 +1,6 @@
 package be.howest.adria.domain;
 
 import java.math.BigDecimal;
-import java.sql.ResultSet;
-import java.sql.SQLException;
 
 public class Subscription {
     private int subscriptionId;

@@ -1,9 +1,7 @@
-package be.howest.adria.application;
+package be.howest.adria.application.taskly;
 
-import be.howest.adria.application.shared.MockOutputPort;
-import be.howest.adria.application.shared.MockSubscriptionRepository;
-import be.howest.adria.application.taskly.GetAllSubscriptions;
-import be.howest.adria.application.taskly.GetAllSubscriptionsOutput;
+import be.howest.adria.application.contracts.usecases.MockOutputPort;
+import be.howest.adria.infrastructure.repositories.MockSubscriptionRepository;
 import be.howest.adria.domain.Subscription;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

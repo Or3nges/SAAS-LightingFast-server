@@ -1,6 +1,4 @@
-package be.howest.adria.application.shared;
-
-import be.howest.adria.application.contracts.usecases.OutputPort;
+package be.howest.adria.application.contracts.usecases;
 
 public class MockOutputPort<D> implements OutputPort<D> {
     private D output;

@@ -7,6 +7,7 @@ import be.howest.adria.domain.Location;
 import be.howest.adria.domain.Order;
 import be.howest.adria.domain.Subscription;
 import be.howest.adria.domain.Intensity;
+import be.howest.adria.infrastructure.shared.utils.OrderCreationException;
 
 import java.util.UUID;
 import java.util.logging.Level;
@@ -34,19 +35,19 @@ public class CreateOrder implements UseCase<CreateOrderInput> {
         Subscription subscription = orderRepository.findSubscriptionByUserId(userId);
         if (subscription == null) {
             LOGGER.log(Level.SEVERE, "User does not have a valid subscription: {0}", userId);
-            throw new IllegalArgumentException("User does not have a valid subscription");
+            throw new OrderCreationException("User does not have a valid subscription");
         }
         LOGGER.log(Level.INFO, "Subscription found: {0}", subscription);
 
         if (!Intensity.isValidIntensity(input.getIntensity())) {
             LOGGER.log(Level.SEVERE, "Invalid intensity value: {0}", input.getIntensity());
-            throw new IllegalArgumentException("Invalid intensity value");
+            throw new OrderCreationException("Invalid intensity value");
         }
 
         Intensity intensityLevel = Intensity.getIntensityLevel(input.getIntensity());
         if (!Intensity.isWithinMaxIntensity(input.getIntensity(), intensityLevel)) {
             LOGGER.log(Level.SEVERE, "Intensity value {0} exceeds the maximum for level {1}", new Object[]{input.getIntensity(), intensityLevel});
-            throw new IllegalArgumentException("Intensity value exceeds the maximum for the specified level");
+            throw new OrderCreationException("Intensity value exceeds the maximum for the specified level");
         }
 
         Order order = new Order(
@@ -63,8 +64,8 @@ public class CreateOrder implements UseCase<CreateOrderInput> {
             orderRepository.save(order);
             LOGGER.log(Level.INFO, "Order saved to repository");
         } catch (Exception e) {
-            LOGGER.log(Level.SEVERE, "Failed to save order: {0}", new Object[]{order, e});
-            throw new RuntimeException("Failed to save order", e);
+            LOGGER.log(Level.SEVERE, "Failed to save order: {0}", new Object[]{order});
+            throw new OrderCreationException("Failed to save order for user ID: " + userId, e);
         }
 
         int orderId = orderRepository.findOrderId(order);
