@@ -7,6 +7,7 @@ import be.howest.adria.domain.Location;
 import be.howest.adria.domain.Order;
 import be.howest.adria.domain.Subscription;
 import be.howest.adria.domain.Intensity;
+import be.howest.adria.infrastructure.shared.utils.IntensityException;
 import be.howest.adria.infrastructure.shared.utils.OrderCreationException;
 
 import java.util.UUID;
@@ -39,20 +40,11 @@ public class CreateOrder implements UseCase<CreateOrderInput> {
         }
         LOGGER.log(Level.INFO, "Subscription found: {0}", subscription);
 
-        if (!Intensity.isValidIntensity(input.getIntensity())) {
-            LOGGER.log(Level.SEVERE, "Invalid intensity value: {0}", input.getIntensity());
-            throw new OrderCreationException("Invalid intensity value");
-        }
-
-        Intensity intensityLevel = Intensity.getIntensityLevel(input.getIntensity());
-        if (!Intensity.isWithinMaxIntensity(input.getIntensity(), intensityLevel)) {
-            LOGGER.log(Level.SEVERE, "Intensity value {0} exceeds the maximum for level {1}", new Object[]{input.getIntensity(), intensityLevel});
-            throw new OrderCreationException("Intensity value exceeds the maximum for the specified level");
-        }
+        validateOrder(input, subscription);
 
         Order order = new Order(
                 new Location(input.getLatitude(), input.getLongitude()),
-                intensityLevel,
+                input.getIntensity(),
                 input.getStartingTime(),
                 input.getStartingTime().plusSeconds(input.getDuration()),
                 input.getRange(),
@@ -71,5 +63,33 @@ public class CreateOrder implements UseCase<CreateOrderInput> {
         int orderId = orderRepository.findOrderId(order);
         outputPort.present(new CreateOrderOutput(String.valueOf(orderId)));
         LOGGER.log(Level.INFO, "CreateOrder execution completed for user ID: {0}", userId);
+    }
+
+    private void validateIntensity(int intensity, Subscription subscription) {
+        LOGGER.log(Level.INFO, "Validating intensity: {0}", intensity);
+        if (!Intensity.isValidIntensity(intensity)) {
+            LOGGER.log(Level.SEVERE, "Invalid intensity value: {0}", intensity);
+            throw new IntensityException("Invalid intensity value");
+        }
+
+        if (!Intensity.isWithinMaxIntensityForSubscription(intensity, subscription)) {
+            LOGGER.log(Level.SEVERE, "Intensity value {0} exceeds the maximum for subscription level {1}", new Object[]{intensity, subscription.getIntensity()});
+            throw new IntensityException("Intensity value exceeds the maximum for the specified level");
+        }
+        LOGGER.log(Level.INFO, "Intensity value is valid for subscription level: {0}", subscription.getIntensity());
+    }
+
+    private void validateOrder(CreateOrderInput input, Subscription subscription) {
+        validateIntensity(input.getIntensity(), subscription);
+
+        if (input.getRange() > subscription.getRange()) {
+            LOGGER.log(Level.SEVERE, "Range value {0} exceeds the maximum for subscription level {1}", new Object[]{input.getRange(), subscription.getRange()});
+            throw new OrderCreationException("Range value exceeds the maximum for the specified level");
+        }
+
+        if (!subscription.isUnlimited() && input.getDuration() > subscription.getHours() * 3600) {
+            LOGGER.log(Level.SEVERE, "Duration value {0} exceeds the maximum for subscription level {1}", new Object[]{input.getDuration(), subscription.getHours()});
+            throw new OrderCreationException("Duration value exceeds the maximum for the specified level");
+        }
     }
 }
