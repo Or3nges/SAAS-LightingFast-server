@@ -3,6 +3,7 @@ package be.howest.adria.infrastructure.persistence.repositories;
 import be.howest.adria.application.contracts.repositories.CreateUserSubscriptionRepository;
 import be.howest.adria.domain.Subscription;
 import be.howest.adria.domain.User;
+import be.howest.adria.infrastructure.persistence.repositories.mappers.SubscriptionsMapper;
 import be.howest.adria.infrastructure.persistence.shared.utils.JdbcConnection;
 
 import java.sql.Connection;
@@ -30,9 +31,11 @@ public class SqliteUserSubscriptionRepository implements CreateUserSubscriptionR
             """;
 
     private final JdbcConnection jdbcConnection;
+    private final SubscriptionsMapper subscriptionsMapper;
 
     private SqliteUserSubscriptionRepository(JdbcConnection jdbcConnection) {
         this.jdbcConnection = jdbcConnection;
+        this.subscriptionsMapper = new SubscriptionsMapper();
     }
 
     public static SqliteUserSubscriptionRepository initialize(JdbcConnection jdbcConnection) {
@@ -64,8 +67,7 @@ public class SqliteUserSubscriptionRepository implements CreateUserSubscriptionR
 
             connection.commit();
         } catch (SQLException e) {
-            LOGGER.log(Level.SEVERE, "Failed to save user subscription", e);
-            throw new IllegalStateException("Failed to save user subscription", e);
+            LOGGER.log(Level.SEVERE, String.format("Failed to save user subscription for user ID: %s", user.getId()), e);            throw new IllegalStateException("Failed to save user subscription for user ID: " + user.getId(), e);
         }
     }
 
@@ -77,18 +79,7 @@ public class SqliteUserSubscriptionRepository implements CreateUserSubscriptionR
 
             try (ResultSet resultSet = statement.executeQuery()) {
                 if (resultSet.next()) {
-                    return new Subscription(
-                            resultSet.getInt("subscriptionId"),
-                            resultSet.getString("subscriptionType"),
-                            resultSet.getString("subscriptionPlan"),
-                            resultSet.getInt("hours"),
-                            resultSet.getInt("range"),
-                            resultSet.getString("intensity"),
-                            resultSet.getString("extraInformation"),
-                            resultSet.getString("requestInformation"),
-                            resultSet.getString("subscriptionSupport"),
-                            resultSet.getBigDecimal("price")
-                    );
+                    return subscriptionsMapper.map(resultSet);
                 } else {
                     throw new SQLException("Subscription not found for the given ID");
                 }
