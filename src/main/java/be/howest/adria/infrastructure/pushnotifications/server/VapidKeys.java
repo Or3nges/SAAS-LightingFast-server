@@ -35,7 +35,9 @@ public class VapidKeys {
         LOGGER.info("Created Gson instance");
         try (FileReader reader = new FileReader(keysFile)) {
             LOGGER.info("Reading VAPID keys from file");
-            return gson.fromJson(reader, KeyPairJson.class);
+            KeyPairJson keyPairJson = gson.fromJson(reader, KeyPairJson.class);
+            LOGGER.info("VAPID keys loaded successfully");
+            return keyPairJson;
         } catch (IOException e) {
             LOGGER.info("Failed to read VAPID keys from file");
             throw new IllegalArgumentException("VAPID keys file not found: " + keysFile.getAbsolutePath());
