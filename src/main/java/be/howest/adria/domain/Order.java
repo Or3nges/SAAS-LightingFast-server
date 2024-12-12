@@ -7,13 +7,13 @@ import java.util.UUID;
 public class Order {
     private final String orderId;
     private final Location location;
-    private final Intensity intensity;
+    private final int intensity;
     private final LocalDateTime startTime;
     private final LocalDateTime endTime;
     private final int range;
     private final String userId;
 
-    public Order(Location location, Intensity intensity, LocalDateTime startTime, LocalDateTime endTime, int range, String userId) {
+    public Order(Location location, int intensity, LocalDateTime startTime, LocalDateTime endTime, int range, String userId) {
         this.orderId = UUID.randomUUID().toString();
         this.location = location;
         this.intensity = intensity;
@@ -31,7 +31,7 @@ public class Order {
         return location;
     }
 
-    public Intensity getIntensity() {
+    public int getIntensity() {
         return intensity;
     }
 
