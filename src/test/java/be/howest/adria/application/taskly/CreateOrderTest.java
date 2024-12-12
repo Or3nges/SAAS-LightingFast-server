@@ -2,7 +2,9 @@ package be.howest.adria.application.taskly;
 
 import be.howest.adria.infrastructure.repositories.MockOrderRepository;
 import be.howest.adria.application.contracts.usecases.MockOutputPort;
+import be.howest.adria.domain.Intensity;
 import be.howest.adria.domain.Subscription;
+import be.howest.adria.infrastructure.shared.utils.IntensityException;
 import be.howest.adria.infrastructure.shared.utils.OrderCreationException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -30,7 +32,7 @@ class CreateOrderTest {
     void testExecute() {
         // Arrange
         UUID userId = UUID.randomUUID();
-        Subscription subscription = new Subscription(1, "TypeA", "PlanA", 10, 100, "High", "Extra1", "Request1", "Support1", BigDecimal.valueOf(99.99));
+        Subscription subscription = new Subscription(1, "TypeA", "PlanA", 10, 100, Intensity.HIGH, "Extra1", "Request1", "Support1", BigDecimal.valueOf(99.99));
         mockOrderRepository.addUserSubscription(userId, subscription);
 
         CreateOrderInput input = new CreateOrderInput(
@@ -78,7 +80,7 @@ class CreateOrderTest {
     void testExecuteInvalidIntensity() {
         // Arrange
         UUID userId = UUID.randomUUID();
-        Subscription subscription = new Subscription(1, "TypeA", "PlanA", 10, 100, "High", "Extra1", "Request1", "Support1", BigDecimal.valueOf(99.99));
+        Subscription subscription = new Subscription(1, "TypeA", "PlanA", 10, 100, Intensity.HIGH, "Extra1", "Request1", "Support1", BigDecimal.valueOf(99.99));
         mockOrderRepository.addUserSubscription(userId, subscription);
 
         CreateOrderInput input = new CreateOrderInput(
@@ -92,7 +94,7 @@ class CreateOrderTest {
         );
 
         // Act & Assert
-        Exception exception = assertThrows(OrderCreationException.class, () -> createOrder.execute(input));
+        Exception exception = assertThrows(IntensityException.class, () -> createOrder.execute(input));
         assertEquals("Invalid intensity value", exception.getMessage());
     }
 
@@ -100,7 +102,7 @@ class CreateOrderTest {
     void testExecuteIntensityExceedsMaximum() {
         // Arrange
         UUID userId = UUID.randomUUID();
-        Subscription subscription = new Subscription(1, "TypeA", "PlanA", 10, 100, "High", "Extra1", "Request1", "Support1", BigDecimal.valueOf(99.99));
+        Subscription subscription = new Subscription(1, "TypeA", "PlanA", 10, 100, Intensity.HIGH, "Extra1", "Request1", "Support1", BigDecimal.valueOf(99.99));
         mockOrderRepository.addUserSubscription(userId, subscription);
 
         CreateOrderInput input = new CreateOrderInput(
@@ -114,7 +116,7 @@ class CreateOrderTest {
         );
 
         // Act & Assert
-        Exception exception = assertThrows(OrderCreationException.class, () -> createOrder.execute(input));
+        Exception exception = assertThrows(IntensityException.class, () -> createOrder.execute(input));
         assertEquals("Invalid intensity value", exception.getMessage());
     }
 
@@ -122,7 +124,7 @@ class CreateOrderTest {
     void testExecuteFailedToSaveOrder() {
         // Arrange
         UUID userId = UUID.randomUUID();
-        Subscription subscription = new Subscription(1, "TypeA", "PlanA", 10, 100, "High", "Extra1", "Request1", "Support1", BigDecimal.valueOf(99.99));
+        Subscription subscription = new Subscription(1, "TypeA", "PlanA", 10, 100, Intensity.HIGH, "Extra1", "Request1", "Support1", BigDecimal.valueOf(99.99));
         mockOrderRepository.addUserSubscription(userId, subscription);
         mockOrderRepository.setFailOnSave(true);
 
