@@ -1,5 +1,7 @@
 package be.howest.adria.domain;
 
+import be.howest.adria.infrastructure.shared.utils.IntensityException;
+
 public enum Intensity {
     LOW(40), MEDIUM(60), HIGH(80), ULTRA_HIGH(100);
 
@@ -17,19 +19,22 @@ public enum Intensity {
         return intensity >= 1 && intensity <= 100;
     }
 
-    public static Intensity getIntensityLevel(int intensity) {
-        if (intensity <= LOW.getMaxPercentage()) {
-            return LOW;
-        } else if (intensity <= MEDIUM.getMaxPercentage()) {
-            return MEDIUM;
-        } else if (intensity <= HIGH.getMaxPercentage()) {
-            return HIGH;
-        } else {
-            return ULTRA_HIGH;
-        }
-    }
-
     public static boolean isWithinMaxIntensity(int intensity, Intensity level) {
         return intensity <= level.getMaxPercentage();
+    }
+
+    public static boolean isWithinMaxIntensityForSubscription(int intensity, Subscription subscription) {
+        Intensity level = getIntensityLevel(subscription.getIntensity().toString());
+        return isWithinMaxIntensity(intensity, level);
+    }
+
+    public static Intensity getIntensityLevel(String level) {
+        return switch (level.toUpperCase()) {
+            case "LOW" -> LOW;
+            case "MEDIUM" -> MEDIUM;
+            case "HIGH" -> HIGH;
+            case "ULTRA_HIGH" -> ULTRA_HIGH;
+            default -> throw new IntensityException("Invalid subscription level: " + level);
+        };
     }
 }
