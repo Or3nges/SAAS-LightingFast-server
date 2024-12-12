@@ -1,5 +1,6 @@
 package be.howest.adria.main.factories;
 
+import be.howest.adria.application.contracts.EventNotifier;
 import be.howest.adria.application.contracts.repositories.OrderRepository;
 import be.howest.adria.application.contracts.repositories.SubscriptionRepository;
 import be.howest.adria.application.contracts.repositories.UserRepository;
@@ -12,6 +13,7 @@ import be.howest.adria.infrastructure.persistence.repositories.SqliteGetAllSubsc
 import be.howest.adria.infrastructure.persistence.repositories.SqliteOrderRepository;
 import be.howest.adria.infrastructure.persistence.repositories.SqliteUserRepository;
 import be.howest.adria.infrastructure.persistence.repositories.SqliteUserSubscriptionRepository;
+import be.howest.adria.infrastructure.pushnotifications.server.PushServer;
 import be.howest.adria.infrastructure.shared.contracts.Controller;
 import be.howest.adria.infrastructure.webapi.controllers.CreateOrderController;
 import be.howest.adria.infrastructure.webapi.controllers.CreateUserController;
@@ -32,6 +34,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 public class WebApiControllerFactory {
+    private final EventNotifier event = PushServer.instance();
     private static final WebApiControllerFactory instance = new WebApiControllerFactory();
     private static final Logger LOGGER = Logger.getLogger(WebApiControllerFactory.class.getName());
     private final SubscriptionRepository subscriptionRepository = SqliteGetAllSubscriptions.instance();
@@ -66,7 +69,7 @@ public class WebApiControllerFactory {
         LOGGER.log(Level.INFO, "Creating CreateUserController");
         CreateUserResponseHandler responseHandler = new CreateUserResponseHandler(ctx);
         CreateUserPresenter outputPort = new CreateUserPresenter(responseHandler);
-        CreateUser useCase = new CreateUser(userRepository, outputPort);
+        CreateUser useCase = new CreateUser(userRepository, outputPort, event);
         return new CreateUserController(useCase);
     }
 

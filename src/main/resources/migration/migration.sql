@@ -119,18 +119,18 @@ VALUES (
 INSERT INTO subscriptions (subscriptionType, subscriptionPlan, hours, range, intensity,requestInformation, subscriptionSupport, price)
 VALUES (
            'Government & Large Organisations',
-           'Basic Plan',
+           'GLO Basic Plan',
            400,
            750,
            'Medium',
-           'Suitable for large areaâ€™s',
+           'Suitable for large areas',
            'Basic Subscription',
            50000.00);
 
 INSERT INTO subscriptions (subscriptionType, subscriptionPlan, hours, range, intensity, extraInformation, requestInformation, subscriptionSupport, price)
 VALUES (
            'Government & Large Organisations',
-           'Plus Plan',
+           'GLO Plus Plan',
            500,
            1000,
            'High',
@@ -142,7 +142,7 @@ VALUES (
 INSERT INTO subscriptions (subscriptionType, subscriptionPlan, hours, range, intensity, extraInformation, requestInformation, subscriptionSupport, price)
 VALUES (
            'Government & Large Organisations',
-           'Unlimited Plan',
+           'GLO Unlimited Plan',
            -1,
            2000,
            'Ultra-High',
