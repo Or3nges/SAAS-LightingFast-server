@@ -39,6 +39,7 @@ public class PersistenceModule {
     String migrationFilePath = config.readSetting("sqlite.migration.file");
     LOGGER.log(Level.INFO, "Migrating database with file {0}", migrationFilePath);
     Migration.migrate(migrationFilePath, JdbcConnection.instance());
+    LOGGER.info("Migration Completed");
   }
 
   private static void seedDatabase() {

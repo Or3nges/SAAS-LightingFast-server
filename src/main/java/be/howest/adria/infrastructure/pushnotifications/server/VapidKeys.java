@@ -37,6 +37,7 @@ public class VapidKeys {
             LOGGER.info("Reading VAPID keys from file");
             return gson.fromJson(reader, KeyPairJson.class);
         } catch (IOException e) {
+            LOGGER.info("Failed to read VAPID keys from file");
             throw new IllegalArgumentException("VAPID keys file not found: " + keysFile.getAbsolutePath());
         }
 
