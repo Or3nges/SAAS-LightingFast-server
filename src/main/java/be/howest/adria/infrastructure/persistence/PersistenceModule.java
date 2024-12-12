@@ -42,11 +42,13 @@ public class PersistenceModule {
   }
 
   private static void seedDatabase() {
+    LOGGER.info("Creating new seeder");
     Seeder seeder = new Seeder(
             SqliteGetAllSubscriptions.instance()
     );
 
     seeder.seed();
+    LOGGER.info("Seeding Completed");
   }
 
   private PersistenceModule() {
