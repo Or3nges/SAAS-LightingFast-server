@@ -35,11 +35,4 @@ public class MockOrderRepository implements OrderRepository {
     public List<Order> getOrders() {
         return new ArrayList<>(orders);
     }
-
-    public void clear() {
-        userSubscriptions.clear();
-        orders.clear();
-        orderIds.clear();
-        nextOrderId = 1;
-    }
 }

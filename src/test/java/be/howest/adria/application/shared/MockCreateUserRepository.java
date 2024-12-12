@@ -38,7 +38,4 @@ public class MockCreateUserRepository implements UserRepository {
         return users.get(userId);
     }
 
-    public void clearUsers() {
-        users.clear();
-    }
 }

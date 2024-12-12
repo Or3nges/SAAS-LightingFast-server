@@ -18,7 +18,4 @@ public class MockSubscriptionRepository implements SubscriptionRepository {
         subscriptions.add(subscription);
     }
 
-    public void clearSubscriptions() {
-        subscriptions.clear();
-    }
 }
