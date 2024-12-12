@@ -23,6 +23,7 @@ class UserTest {
         assertNotNull(user.getId());
         assertEquals(subscription, user.getSubscription());
     }
+
     @Test
     void testSetSubscription() {
         User user = User.create();
@@ -30,20 +31,22 @@ class UserTest {
         user.setSubscription(subscription);
         assertEquals(subscription, user.getSubscription());
     }
+
     @Test
     void testRemainingAllowedTime() {
-        Subscription subscription = new Subscription(1, "Basic", "Monthly", 10, 100, "High", null, null, null, null);
+        Subscription subscription = new Subscription(1, "Basic", "Monthly", 10, 100, Intensity.getIntensityLevel("High"), null, null, null, null);
         User user = User.create(subscription);
         assertEquals(36000, user.getRemainingAllowedTimeInSeconds());
     }
+
     @Test
     void testAddOrderSuccess() {
-        Subscription subscription = new Subscription(1, "Basic", "Monthly", 10, 100, "High", null, null, null, null);
+        Subscription subscription = new Subscription(1, "Basic", "Monthly", 10, 100, Intensity.getIntensityLevel("High"), null, null, null, null);
         User user = User.create(subscription);
 
         Order order = new Order(
                 new Location(51.0, 4.0),
-                Intensity.HIGH,
+                Intensity.HIGH.getMaxPercentage(),
                 LocalDateTime.now(),
                 LocalDateTime.now().plusHours(1),
                 50,
@@ -55,12 +58,12 @@ class UserTest {
 
     @Test
     void testAddOrderFailDueToOverlap() {
-        Subscription subscription = new Subscription(1, "Basic", "Monthly", 10, 100, "High", null, null, null, null);
+        Subscription subscription = new Subscription(1, "Basic", "Monthly", 10, 100, Intensity.getIntensityLevel("High"), null, null, null, null);
         User user = User.create(subscription);
 
         Order order1 = new Order(
                 new Location(51.0, 4.0),
-                Intensity.HIGH,
+                Intensity.HIGH.getMaxPercentage(),
                 LocalDateTime.now(),
                 LocalDateTime.now().plusHours(1),
                 50,
@@ -69,7 +72,7 @@ class UserTest {
 
         Order order2 = new Order(
                 new Location(52.0, 5.0), // Different location to avoid overlap
-                Intensity.HIGH,
+                Intensity.HIGH.getMaxPercentage(),
                 LocalDateTime.now().plusMinutes(30), // Overlapping time
                 LocalDateTime.now().plusHours(1).plusMinutes(30),
                 50,
@@ -95,7 +98,7 @@ class UserTest {
     @Test
     void testGetRemainingAllowedTimeInSeconds() {
         // Arrange
-        Subscription subscription = new Subscription(1, "TypeA", "PlanA", 10, 100, "High", "Extra1", "Request1", "Support1", BigDecimal.valueOf(99.99));
+        Subscription subscription = new Subscription(1, "TypeA", "PlanA", 10, 100, Intensity.getIntensityLevel("High"), "Extra1", "Request1", "Support1", BigDecimal.valueOf(99.99));
         User user = User.create(subscription);
 
         // Act
@@ -108,11 +111,11 @@ class UserTest {
     @Test
     void testAddOrder() {
         // Arrange
-        Subscription subscription = new Subscription(1, "TypeA", "PlanA", 10, 100, "High", "Extra1", "Request1", "Support1", BigDecimal.valueOf(99.99));
+        Subscription subscription = new Subscription(1, "TypeA", "PlanA", 10, 100, Intensity.getIntensityLevel("High"), "Extra1", "Request1", "Support1", BigDecimal.valueOf(99.99));
         User user = User.create(subscription);
         Order order = new Order(
                 new Location(37.7749, -122.4194),
-                Intensity.getIntensityLevel(50),
+                Intensity.getIntensityLevel("High").getMaxPercentage(),
                 LocalDateTime.now(),
                 LocalDateTime.now().plusHours(1),
                 50,

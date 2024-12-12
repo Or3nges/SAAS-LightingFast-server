@@ -9,13 +9,13 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class OrderTest {
     private Location location;
-    private Intensity intensity;
+    private int intensity;
     private LocalDateTime now;
 
     @BeforeEach
     void setUp() {
         location = new Location(51.0, 4.0);
-        intensity = Intensity.HIGH;
+        intensity = Intensity.HIGH.getMaxPercentage(); // Use getMaxPercentage to get the intensity as an int
         now = LocalDateTime.now();
     }
 
