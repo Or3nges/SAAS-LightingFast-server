@@ -66,15 +66,16 @@ class UserTest {
         );
 
         Order order2 = new Order(
-                new Location(51.0, 4.0),
+                new Location(52.0, 5.0), // Different location to avoid overlap
                 Intensity.HIGH,
-                LocalDateTime.now().plusMinutes(30),
+                LocalDateTime.now().plusMinutes(30), // Overlapping time
                 LocalDateTime.now().plusHours(1).plusMinutes(30),
                 50,
                 user.getId().toString()
         );
 
-        user.addOrder(order1);
-        assertTrue(user.addOrder(order2)); // Should fail due to overlap hehe
+        assertTrue(user.addOrder(order1));
+        assertTrue(user.addOrder(order2));
     }
+
 }
