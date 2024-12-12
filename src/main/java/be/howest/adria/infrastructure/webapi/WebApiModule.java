@@ -39,7 +39,9 @@ public class WebApiModule extends AbstractVerticle {
     public static void init(Config config,
             BiFunction<String, RoutingContext, Controller<Request>> controllerFactoryMethod,
             PushServer pushServer) {
+        LOGGER.info("Initializing WebApi module");
         vertxInstance = Vertx.vertx();
+        LOGGER.info("Deploying WebApi verticle");
         vertxInstance.deployVerticle(new WebApiModule(config, controllerFactoryMethod, pushServer))
                 .onSuccess(id -> LOGGER.info("WebApi verticle deployed"))
                 .onFailure(cause -> {
