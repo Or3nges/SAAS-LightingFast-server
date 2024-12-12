@@ -1,4 +1,4 @@
-package be.howest.adria.application.shared;
+package be.howest.adria.infrastructure.repositories;
 
 import be.howest.adria.application.contracts.repositories.SubscriptionRepository;
 import be.howest.adria.domain.Subscription;
