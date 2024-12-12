@@ -28,6 +28,7 @@ public class PushNotificationModule {
                 .setSubject("mailto:your-email@example.com") // Challenge: this should be a configuration value
                 .setPublicKey(vapidKeys.publicKey)
                 .setPrivateKey(vapidKeys.privateKey);
+        LOGGER.info("Created pushService");
 
         SubscriptionDb subscriptionDb =
                 new SubscriptionDbImpl(config.readSetting("pushnotifications.subscriptions.db.path"));
