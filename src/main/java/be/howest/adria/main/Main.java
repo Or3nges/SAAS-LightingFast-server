@@ -13,7 +13,7 @@ public class Main {
     try {
       Config config = new Config("/config/config.properties");
       PersistenceModule.init(config);
-      //PushNotificationModule.init(config);
+      PushNotificationModule.init(config);
       WebApiModule.init(config,
               WebApiControllerFactory.instance()::createController,
               PushServer.instance());
