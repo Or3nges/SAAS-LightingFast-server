@@ -121,6 +121,28 @@ class CreateOrderTest {
     }
 
     @Test
+    void testExecuteIntensityExceedsSubscriptionLevel() {
+        // Arrange
+        UUID userId = UUID.randomUUID();
+        Subscription subscription = new Subscription(1, "TypeA", "PlanA", 10, 100, Intensity.MEDIUM, "Extra1", "Request1", "Support1", BigDecimal.valueOf(99.99));
+        mockOrderRepository.addUserSubscription(userId, subscription);
+
+        CreateOrderInput input = new CreateOrderInput(
+                userId,
+                37.7749,
+                -122.4194,
+                99, // Intensity exceeds subscription level
+                LocalDateTime.now(),
+                50,
+                3600
+        );
+
+        // Act & Assert
+        Exception exception = assertThrows(IntensityException.class, () -> createOrder.execute(input));
+        assertEquals("Intensity value exceeds the maximum for the specified level", exception.getMessage());
+    }
+
+    @Test
     void testExecuteFailedToSaveOrder() {
         // Arrange
         UUID userId = UUID.randomUUID();
