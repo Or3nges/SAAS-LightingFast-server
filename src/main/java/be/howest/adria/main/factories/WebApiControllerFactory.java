@@ -50,19 +50,16 @@ public class WebApiControllerFactory {
 
     public Controller<Request> createController(String operationId, RoutingContext ctx) {
         LOGGER.log(Level.INFO, "Creating controller for operationId: {0}", operationId);
-        switch (operationId) {
-            case "GetAllSubscriptions":
-                return createGetAllSubscriptionsController(ctx);
-            case "CreateUser":
-                return createCreateUserController(ctx);
-            case "CreateOrder":
-                return createCreateOrderController(ctx);
-            case "CreateSubscription":
-                return createCreateUserSubscriptionController(ctx);
-            default:
+        return switch (operationId) {
+            case "GetAllSubscriptions" -> createGetAllSubscriptionsController(ctx);
+            case "CreateUser" -> createCreateUserController(ctx);
+            case "CreateOrder" -> createCreateOrderController(ctx);
+            case "CreateSubscription" -> createCreateUserSubscriptionController(ctx);
+            default -> {
                 LOGGER.log(Level.SEVERE, "Unknown operationId: {0}", operationId);
                 throw new IllegalArgumentException("Unknown operationId: " + operationId);
-        }
+            }
+        };
     }
 
     private Controller<Request> createCreateUserController(RoutingContext ctx) {
