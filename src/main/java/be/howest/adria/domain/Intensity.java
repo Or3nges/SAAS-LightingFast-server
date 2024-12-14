@@ -5,6 +5,9 @@ import be.howest.adria.infrastructure.shared.utils.IntensityException;
 public enum Intensity {
     LOW(40), MEDIUM(60), HIGH(80), ULTRA_HIGH(100);
 
+    private static final int MIN_PERCENTAGE = 1;
+    private static final int MAX_PERCENTAGE = 100;
+
     private final int maxPercentage;
 
     Intensity(int maxPercentage) {
@@ -16,7 +19,7 @@ public enum Intensity {
     }
 
     public static boolean isValidIntensity(int intensity) {
-        return intensity >= 1 && intensity <= 100;
+        return intensity >= MIN_PERCENTAGE && intensity <= MAX_PERCENTAGE;
     }
 
     public static boolean isWithinMaxIntensity(int intensity, Intensity level) {
