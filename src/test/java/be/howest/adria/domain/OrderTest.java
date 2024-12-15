@@ -15,7 +15,7 @@ class OrderTest {
     @BeforeEach
     void setUp() {
         location = new Location(51.0, 4.0);
-        intensity = Intensity.HIGH.getMaxPercentage(); // Use getMaxPercentage to get the intensity as an int
+        intensity = Intensity.HIGH.getMaxPercentage();
         now = LocalDateTime.now();
     }
 
@@ -65,7 +65,7 @@ class OrderTest {
     void testOrderOverlapSameStartEnd() {
         // Arrange
         Order order1 = new Order(location, intensity, now, now.plusHours(1), 50, "yaya19");
-        Order order2 = new Order(location, intensity, now, now.plusHours(1), 50, "yayab19");
+        Order order2 = new Order(location, intensity, now, now.plusHours(2), 50, "yayab19");
 
         // Act & Assert
         assertTrue(order1.overlapsWith(order2));
@@ -79,6 +79,26 @@ class OrderTest {
 
         // Act & Assert
         assertFalse(order1.overlapsWith(order2));
+    }
+
+    @Test
+    void testOrderOverlapContainedOrder() {
+        // Arrange
+        Order order1 = new Order(location, intensity, now, now.plusHours(2), 50, "yaya19");
+        Order order2 = new Order(location, intensity, now.plusMinutes(30), now.plusMinutes(90), 50, "yayab19");
+
+        // Act & Assert
+        assertTrue(order1.overlapsWith(order2));
+    }
+
+    @Test
+    void testOrderOverlapExactMatch() {
+        // Arrange
+        Order order1 = new Order(location, intensity, now, now.plusHours(1), 50, "yaya19");
+        Order order2 = new Order(location, intensity, now, now.plusHours(1), 50, "yayab19");
+
+        // Act & Assert
+        assertTrue(order1.overlapsWith(order2));
     }
 
     @Test
