@@ -129,4 +129,37 @@ class UserTest {
         assertTrue(orderAdded, "Order should be added");
         assertEquals(1, user.getOrders().size(), "User should have one order");
     }
+
+    @Test
+    void testSetSubscriptionId() {
+        Subscription subscription = new Subscription(1);
+        User user = User.create(subscription);
+        user.setSubscriptionId(2);
+        assertEquals(2, user.getSubscription().getSubscriptionId());
+    }
+
+    @Test
+    void testSetSubscriptionIdWithNullSubscription() {
+        User user = User.create();
+        user.setSubscriptionId(2);
+        assertNull(user.getSubscription());
+    }
+
+    @Test
+    void testAddOrderUnlimitedSubscription() {
+        Subscription unlimitedSubscription = new Subscription(9, "Unlimited", "Lifetime", -1, 0, Intensity.getIntensityLevel("Ultra_High"), "Extra Info", "Request Info", "Support", BigDecimal.valueOf(199.99));
+                User unlimitedUser = User.create(unlimitedSubscription);
+
+        Order order = new Order(
+                new Location(51.0, 4.0),
+                Intensity.ULTRA_HIGH.getMaxPercentage(),
+                LocalDateTime.now(),
+                LocalDateTime.now().plusHours(10),
+                50,
+                unlimitedUser.getId().toString()
+        );
+
+        assertTrue(unlimitedUser.addOrder(order));
+        assertEquals(1, unlimitedUser.getOrders().size());
+    }
 }
