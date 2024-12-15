@@ -5,10 +5,9 @@ import java.util.List;
 import java.util.UUID;
 
 public class User {
-    private UUID id;
+    private final UUID id;
     private Subscription subscription;
-    private List<Order> orders;
-
+    private final List<Order> orders;
 
     private User(UUID id, Subscription subscription) {
         this.id = id;
@@ -58,12 +57,17 @@ public class User {
     }
 
     public boolean addOrder(Order order) {
-        if (subscription != null && !subscription.isUnlimited()) {
-            long totalOrderTime = orders.stream().mapToLong(Order::getDurationSeconds).sum();
-            if (totalOrderTime + order.getDurationSeconds() > getRemainingAllowedTimeInSeconds()) {
-                return false;
-            }
+        if (!canAddOrder(order)) {
+            return false;
         }
         return orders.add(order);
+    }
+
+    private boolean canAddOrder(Order order) {
+        if (subscription != null && !subscription.isUnlimited()) {
+            long totalOrderTime = orders.stream().mapToLong(Order::getDurationSeconds).sum();
+            return totalOrderTime + order.getDurationSeconds() <= getRemainingAllowedTimeInSeconds();
+        }
+        return true;
     }
 }
