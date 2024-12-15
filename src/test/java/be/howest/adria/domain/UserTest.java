@@ -1,6 +1,7 @@
 package be.howest.adria.domain;
 import org.junit.jupiter.api.Test;
 
+import java.lang.reflect.Method;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -148,7 +149,7 @@ class UserTest {
     @Test
     void testAddOrderUnlimitedSubscription() {
         Subscription unlimitedSubscription = new Subscription(9, "Unlimited", "Lifetime", -1, 0, Intensity.getIntensityLevel("Ultra_High"), "Extra Info", "Request Info", "Support", BigDecimal.valueOf(199.99));
-                User unlimitedUser = User.create(unlimitedSubscription);
+                User unlimitedUser = User.create(unlimitedSubscription); // -1 hours means unlimited
 
         Order order = new Order(
                 new Location(51.0, 4.0),
@@ -161,5 +162,68 @@ class UserTest {
 
         assertTrue(unlimitedUser.addOrder(order));
         assertEquals(1, unlimitedUser.getOrders().size());
+    }
+    @Test
+    void testAddOrderExceedsAllowedTime() {
+        Subscription subscription = new Subscription(1, "Basic", "Monthly", 1, 100, Intensity.getIntensityLevel("High"), null, null, null, null);
+        User user = User.create(subscription);
+
+        Order order1 = new Order(
+                new Location(51.0, 4.0),
+                Intensity.HIGH.getMaxPercentage(),
+                LocalDateTime.now(),
+                LocalDateTime.now().plusMinutes(30),
+                50,
+                user.getId().toString()
+        );
+
+        Order order2 = new Order(
+                new Location(52.0, 5.0),
+                Intensity.HIGH.getMaxPercentage(),
+                LocalDateTime.now().plusMinutes(30),
+                LocalDateTime.now().plusHours(1).plusMinutes(30),
+                50,
+                user.getId().toString()
+        );
+
+        assertTrue(user.addOrder(order1));
+        assertFalse(user.addOrder(order2)); // This should fail as it exceeds allowed time
+    }
+
+    @Test
+    void testAddOrderWithNullSubscription() {
+        User user = User.create();
+
+        Order order = new Order(
+                new Location(51.0, 4.0),
+                Intensity.HIGH.getMaxPercentage(),
+                LocalDateTime.now(),
+                LocalDateTime.now().plusHours(1),
+                50,
+                user.getId().toString()
+        );
+
+        assertTrue(user.addOrder(order));
+    }
+
+    @Test
+    void testCanAddOrder() throws Exception {
+        Subscription subscription = new Subscription(1, "Basic", "Monthly", 1, 100, Intensity.getIntensityLevel("High"), null, null, null, null);
+        User user = User.create(subscription);
+
+        Order order = new Order(
+                new Location(51.0, 4.0),
+                Intensity.HIGH.getMaxPercentage(),
+                LocalDateTime.now(),
+                LocalDateTime.now().plusMinutes(30),
+                50,
+                user.getId().toString()
+        );
+
+        Method canAddOrderMethod = User.class.getDeclaredMethod("canAddOrder", Order.class);
+        canAddOrderMethod.setAccessible(true);
+        boolean result = (boolean) canAddOrderMethod.invoke(user, order);
+
+        assertTrue(result);
     }
 }
