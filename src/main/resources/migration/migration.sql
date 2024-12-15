@@ -71,7 +71,7 @@ VALUES (
            'Premium Plan',
            '-1',
            '150',
-           'High',
+           'HIGH',
            'Customized scheduling and intensity control.',
            'Full control over light requests, including large spaces.',
            '24/24 Support',
@@ -122,7 +122,7 @@ VALUES (
            'GLO Basic Plan',
            400,
            750,
-           'MEDUIM',
+           'MEDIUM',
            'Suitable for large areas',
            'Basic Subscription',
            50000.00);
