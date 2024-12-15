@@ -31,7 +31,8 @@ public class MockUserRepository implements UserRepository {
     public void updateSubscription(UUID userId, int subscriptionId) {
         User user = users.get(userId);
         if (user != null) {
-            user.setSubscriptionId(subscriptionId);
+            Subscription subscription = new Subscription(subscriptionId);
+            user.setSubscription(subscription);
         }
     }
 
@@ -43,5 +44,4 @@ public class MockUserRepository implements UserRepository {
     public User getUserById(UUID userId) {
         return users.get(userId);
     }
-
 }
