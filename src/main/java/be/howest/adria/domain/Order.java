@@ -55,7 +55,7 @@ public class Order {
         return Duration.between(startTime, endTime).getSeconds();
     }
 
-    public boolean overlapsWith(Order other) {
+    protected boolean overlapsWith(Order other) {
         return startTime.isBefore(other.endTime) && endTime.isAfter(other.startTime);
     }
 }
