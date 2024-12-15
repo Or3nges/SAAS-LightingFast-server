@@ -31,12 +31,12 @@ public class Subscription {
         this.subscriptionId = subscriptionId;
     }
 
-    public void setSubscriptionId(int subscriptionId) {
-        this.subscriptionId = subscriptionId;
-    }
-
     public int getSubscriptionId() {
         return subscriptionId;
+    }
+
+    public void setSubscriptionId(int subscriptionId) {
+        this.subscriptionId = subscriptionId;
     }
 
     public String getSubscriptionType() {
