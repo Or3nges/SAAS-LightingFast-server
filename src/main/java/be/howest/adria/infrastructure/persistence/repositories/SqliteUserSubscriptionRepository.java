@@ -67,7 +67,8 @@ public class SqliteUserSubscriptionRepository implements CreateUserSubscriptionR
 
             connection.commit();
         } catch (SQLException e) {
-            LOGGER.log(Level.SEVERE, String.format("Failed to save user subscription for user ID: %s", user.getId()), e);            throw new IllegalStateException("Failed to save user subscription for user ID: " + user.getId(), e);
+            LOGGER.log(Level.SEVERE, String.format("Failed to save user subscription for user ID: %s", user.getId()), e);
+            throw new IllegalStateException("Failed to save user subscription for user ID: " + user.getId(), e);
         }
     }
 
