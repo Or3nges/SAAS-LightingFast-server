@@ -163,4 +163,44 @@ class OrderTest {
         // Act & Assert
         assertEquals("user123", order.getUserId());
     }
+
+    @Test
+    void testOrderOverlapFirstTrueSecondFalse() {
+        // Arrange
+        Order order1 = new Order(location, intensity, now, now.plusHours(1), 50, "yaya19");
+        Order order2 = new Order(location, intensity, now.plusHours(1).plusMinutes(1), now.plusHours(2), 50, "yayab19");
+
+        // Act & Assert
+        assertFalse(order1.overlapsWith(order2));
+    }
+
+    @Test
+    void testOrderOverlapFirstFalseSecondTrue() {
+        // Arrange
+        Order order1 = new Order(location, intensity, now.plusHours(1), now.plusHours(2), 50, "yaya19");
+        Order order2 = new Order(location, intensity, now, now.plusHours(1).minusMinutes(1), 50, "yayab19");
+
+        // Act & Assert
+        assertFalse(order1.overlapsWith(order2));
+    }
+
+    @Test
+    void testOrderOverlapBothTrue() {
+        // Arrange
+        Order order1 = new Order(location, intensity, now, now.plusHours(2), 50, "yaya19");
+        Order order2 = new Order(location, intensity, now.plusMinutes(30), now.plusHours(1), 50, "yayab19");
+
+        // Act & Assert
+        assertTrue(order1.overlapsWith(order2));
+    }
+
+    @Test
+    void testOrderOverlapBothFalse() {
+        // Arrange
+        Order order1 = new Order(location, intensity, now, now.plusHours(1), 50, "yaya19");
+        Order order2 = new Order(location, intensity, now.plusHours(2), now.plusHours(3), 50, "yayab19");
+
+        // Act & Assert
+        assertFalse(order1.overlapsWith(order2));
+    }
 }
