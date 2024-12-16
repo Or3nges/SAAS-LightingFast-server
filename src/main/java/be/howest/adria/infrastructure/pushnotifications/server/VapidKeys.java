@@ -30,11 +30,11 @@ public class VapidKeys {
 
     private static KeyPairJson loadKeys(File keysFile) {
         LOGGER.info("Loading VAPID keys from " + keysFile.getAbsolutePath());
-        // Configure Gson to disable HTML escaping
         Gson gson = new GsonBuilder().create();
         LOGGER.info("Created Gson instance");
         try (FileReader reader = new FileReader(keysFile)) {
-            LOGGER.info("Reading VAPID keys from file");
+            LOGGER.info("Reading VAPID keys from file" + keysFile.getAbsolutePath());
+
             KeyPairJson keyPairJson = gson.fromJson(reader, KeyPairJson.class);
             LOGGER.info("VAPID keys loaded successfully");
             return keyPairJson;

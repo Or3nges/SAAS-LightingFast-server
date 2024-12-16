@@ -1,7 +1,7 @@
 openapi: 3.0.1
 info:
-  title: Example API for Notification, Subscription, and Order Management
-  description: This API allows managing notifications, user subscriptions, order creation, and user management. It provides endpoints for health checks, notifications, subscriptions, and orders.
+  title: LightingFast API
+  description: The lighting fast let's users subscribe to our platform and order light. It provides endpoints for health checks, notifications, subscriptions, and orders.
   version: 1.0.0
   x-authors:
     - Student 1
