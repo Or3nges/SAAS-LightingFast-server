@@ -30,12 +30,6 @@ public class VapidKeys {
 
     private static KeyPairJson loadKeys(File keysFile) {
         LOGGER.info("Loading VAPID keys from " + keysFile.getAbsolutePath());
-
-        if (!keysFile.exists()) {
-            LOGGER.severe("VAPID keys file does not exist: " + keysFile.getAbsolutePath());
-            throw new IllegalArgumentException("VAPID keys file not found: " + keysFile.getAbsolutePath());
-        }
-
         // Configure Gson to disable HTML escaping
         Gson gson = new GsonBuilder().create();
         LOGGER.info("Created Gson instance");
@@ -45,9 +39,10 @@ public class VapidKeys {
             LOGGER.info("VAPID keys loaded successfully");
             return keyPairJson;
         } catch (IOException e) {
-            LOGGER.severe("Failed to read VAPID keys from file");
+            LOGGER.info("Failed to read VAPID keys from file");
             throw new IllegalArgumentException("VAPID keys file not found: " + keysFile.getAbsolutePath());
         }
+
     }
 
     public static class KeyPairJson {
