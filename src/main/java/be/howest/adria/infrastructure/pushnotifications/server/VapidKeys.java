@@ -33,22 +33,16 @@ public class VapidKeys {
         Gson gson = new GsonBuilder().create();
         LOGGER.info("Created Gson instance");
         try (FileReader reader = new FileReader(keysFile)) {
-            LOGGER.info("Reading VAPID keys from file: " + keysFile.getAbsolutePath());
+            LOGGER.info("Reading VAPID keys from file" + keysFile.getAbsolutePath());
+
             KeyPairJson keyPairJson = gson.fromJson(reader, KeyPairJson.class);
-            if (keyPairJson == null) {
-                LOGGER.severe("Failed to parse VAPID keys: keyPairJson is null");
-                throw new IllegalArgumentException("Failed to parse VAPID keys: keyPairJson is null");
-            }
-            if (keyPairJson.publicKey == null || keyPairJson.privateKey == null) {
-                LOGGER.severe("VAPID keys are incomplete: " + keyPairJson);
-                throw new IllegalArgumentException("VAPID keys are incomplete: " + keyPairJson);
-            }
-            LOGGER.info("VAPID keys loaded successfully: " + keyPairJson);
+            LOGGER.info("VAPID keys loaded successfully");
             return keyPairJson;
         } catch (IOException e) {
-            LOGGER.severe("Failed to read VAPID keys from file: " + e.getMessage());
-            throw new IllegalArgumentException("Failed to read VAPID keys from file: " + keysFile.getAbsolutePath(), e);
+            LOGGER.info("Failed to read VAPID keys from file");
+            throw new IllegalArgumentException("VAPID keys file not found: " + keysFile.getAbsolutePath());
         }
+
     }
 
     public static class KeyPairJson {
