@@ -10,20 +10,31 @@ import java.time.LocalDateTime;
 
 public class ApiResult {
     private static final Gson gson = new GsonBuilder()
-                .registerTypeAdapter(LocalDate.class, new LocalDateAdapter())
-                .registerTypeAdapter(LocalDateTime.class, new LocalDateTimeAdapter())
-                .create();
+            .registerTypeAdapter(LocalDate.class, new LocalDateAdapter())
+            .registerTypeAdapter(LocalDateTime.class, new LocalDateTimeAdapter())
+            .create();
+
+    private static final String CONTENT_TYPE_HEADER = "Content-Type";
+
     public static void created(RoutingContext ctx, String location) {
         ctx.response()
                 .putHeader("Location", location)
                 .setStatusCode(201)
                 .end();
     }
-    
+
+    public static void created(RoutingContext ctx, String location, Object body) {
+        ctx.response()
+                .putHeader("Location", location)
+                .putHeader(CONTENT_TYPE_HEADER, "application/json")
+                .setStatusCode(201)
+                .end(gson.toJson(body));
+    }
+
     public static void problemDetails(RoutingContext ctx, ProblemDetails problemDetails) {
         ctx.response()
                 .setStatusCode(problemDetails.getStatus())
-                .putHeader("Content-Type", "application/problem+json")
+                .putHeader(CONTENT_TYPE_HEADER, "application/problem+json")
                 .end(gson.toJson(problemDetails));
     }
 
@@ -35,7 +46,7 @@ public class ApiResult {
 
     public static void ok(RoutingContext ctx, Object body) {
         ctx.response()
-                .putHeader("Content-Type", "application/json")
+                .putHeader(CONTENT_TYPE_HEADER, "application/json")
                 .setStatusCode(HttpResponseStatus.OK.code())
                 .end(gson.toJson(body));
     }
@@ -48,5 +59,4 @@ public class ApiResult {
 
     private ApiResult() {
     }
-
 }
