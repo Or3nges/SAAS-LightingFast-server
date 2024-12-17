@@ -1,6 +1,5 @@
 package be.howest.adria.infrastructure.pushnotifications;
 
-import java.security.Key;
 import java.util.logging.Logger;
 
 import be.howest.adria.infrastructure.pushnotifications.database.SubscriptionDb;
@@ -21,8 +20,6 @@ public class PushNotificationModule {
         LOGGER.info("Readed vapidKeysPath");
         KeyPairJson vapidKeys = VapidKeys.load(vapidKeysPath);
         LOGGER.info("Loaded vapidKeys");
-        System.out.println(vapidKeys.publicKey);
-        System.out.println(vapidKeys.privateKey);
         LOGGER.info("Creating pushService");
         PushService pushService = new PushService()
                 .setSubject("mailto:your-email@example.com") // Challenge: this should be a configuration value
