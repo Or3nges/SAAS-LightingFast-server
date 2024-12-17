@@ -4,6 +4,7 @@ import be.howest.adria.infrastructure.repositories.MockOrderRepository;
 import be.howest.adria.application.contracts.usecases.MockOutputPort;
 import be.howest.adria.domain.Intensity;
 import be.howest.adria.domain.Subscription;
+import be.howest.adria.domain.SubscriptionDetails;
 import be.howest.adria.infrastructure.shared.utils.IntensityException;
 import be.howest.adria.infrastructure.shared.utils.OrderCreationException;
 import org.junit.jupiter.api.BeforeEach;
@@ -36,7 +37,8 @@ class CreateOrderTest {
     void testExecute() {
         // Arrange
         UUID userId = UUID.randomUUID();
-        Subscription subscription = new Subscription(1, "Individual User", "Basic Plan", 30, 50, Intensity.LOW, "Suitable for personal use", "Request light for small locations", "Basic Subscription", BigDecimal.valueOf(500.00));
+        SubscriptionDetails details = new SubscriptionDetails("Individual User", "Basic Plan", 30, 50, Intensity.LOW);
+        Subscription subscription = new Subscription(1, details, "Suitable for personal use", "Request light for small locations", "Basic Subscription", BigDecimal.valueOf(500.00));
         mockOrderRepository.addUserSubscription(userId, subscription);
 
         CreateOrderInput input = new CreateOrderInput(
@@ -82,7 +84,8 @@ class CreateOrderTest {
     void testExecuteInvalidIntensity() {
         // Arrange
         UUID userId = UUID.randomUUID();
-        Subscription subscription = new Subscription(1, "Individual User", "Basic Plan", 30, 50, Intensity.LOW, "Suitable for personal use", "Request light for small locations", "Basic Subscription", BigDecimal.valueOf(500.00));
+        SubscriptionDetails details = new SubscriptionDetails("Individual User", "Basic Plan", 30, 50, Intensity.LOW);
+        Subscription subscription = new Subscription(1, details, "Suitable for personal use", "Request light for small locations", "Basic Subscription", BigDecimal.valueOf(500.00));
         mockOrderRepository.addUserSubscription(userId, subscription);
 
         CreateOrderInput input = new CreateOrderInput(
@@ -121,15 +124,15 @@ class CreateOrderTest {
         return Stream.of(
                 Arguments.of(
                         new CreateOrderInput(UUID.randomUUID(), 37.7749, -122.4194, 50, LocalDateTime.now(), 50, 3600),
-                        new Subscription(2, "Individual User", "Standard Plan", 100, 100, Intensity.MEDIUM, "Adjustable intensity.", "Accept/Refuse light requests sent by others.", "Premium Support", BigDecimal.valueOf(1500.00))
+                        new Subscription(2, new SubscriptionDetails("Individual User", "Standard Plan", 100, 100, Intensity.MEDIUM), "Adjustable intensity.", "Accept/Refuse light requests sent by others.", "Premium Support", BigDecimal.valueOf(1500.00))
                 ),
                 Arguments.of(
                         new CreateOrderInput(UUID.randomUUID(), 37.7749, -122.4194, 50, LocalDateTime.now(), 50, 3600),
-                        new Subscription(2, "Individual User", "Standard Plan", 100, 100, Intensity.MEDIUM, "Adjustable intensity.", "Accept/Refuse light requests sent by others.", "Premium Support", BigDecimal.valueOf(1500.00))
+                        new Subscription(2, new SubscriptionDetails("Individual User", "Standard Plan", 100, 100, Intensity.MEDIUM), "Adjustable intensity.", "Accept/Refuse light requests sent by others.", "Premium Support", BigDecimal.valueOf(1500.00))
                 ),
                 Arguments.of(
                         new CreateOrderInput(UUID.randomUUID(), 37.7749, -122.4194, 50, LocalDateTime.now(), 50, 3600),
-                        new Subscription(2, "Individual User", "Standard Plan", 100, 100, Intensity.MEDIUM, "Adjustable intensity.", "Accept/Refuse light requests sent by others.", "Premium Support", BigDecimal.valueOf(1500.00))
+                        new Subscription(2, new SubscriptionDetails("Individual User", "Standard Plan", 100, 100, Intensity.MEDIUM), "Adjustable intensity.", "Accept/Refuse light requests sent by others.", "Premium Support", BigDecimal.valueOf(1500.00))
                 )
         );
     }
@@ -138,7 +141,8 @@ class CreateOrderTest {
     void testExecuteUnlimitedSubscriptionDuration() {
         // Arrange
         UUID userId = UUID.randomUUID();
-        Subscription subscription = new Subscription(3, "Individual User", "Premium Plan", -1, 150, Intensity.HIGH, "Customized scheduling and intensity control.", "Full control over light requests, including large spaces.", "24/24 Support", BigDecimal.valueOf(3000.00));
+        SubscriptionDetails details = new SubscriptionDetails("Individual User", "Premium Plan", -1, 150, Intensity.HIGH);
+        Subscription subscription = new Subscription(3, details, "Customized scheduling and intensity control.", "Full control over light requests, including large spaces.", "24/24 Support", BigDecimal.valueOf(3000.00));
         mockOrderRepository.addUserSubscription(userId, subscription);
 
         CreateOrderInput input = new CreateOrderInput(
@@ -165,7 +169,8 @@ class CreateOrderTest {
     void testExecuteIntensityExceedsMaximum() {
         // Arrange
         UUID userId = UUID.randomUUID();
-        Subscription subscription = new Subscription(2, "Individual User", "Standard Plan", 100, 100, Intensity.MEDIUM, "Adjustable intensity.", "Accept/Refuse light requests sent by others.", "Premium Support", BigDecimal.valueOf(1500.00));
+        SubscriptionDetails details = new SubscriptionDetails("Individual User", "Standard Plan", 100, 100, Intensity.MEDIUM);
+        Subscription subscription = new Subscription(2, details, "Adjustable intensity.", "Accept/Refuse light requests sent by others.", "Premium Support", BigDecimal.valueOf(1500.00));
         mockOrderRepository.addUserSubscription(userId, subscription);
 
         CreateOrderInput input = new CreateOrderInput(
@@ -187,7 +192,8 @@ class CreateOrderTest {
     void testExecuteIntensityExceedsSubscriptionLevel() {
         // Arrange
         UUID userId = UUID.randomUUID();
-        Subscription subscription = new Subscription(2, "Individual User", "Standard Plan", 100, 100, Intensity.MEDIUM, "Adjustable intensity.", "Accept/Refuse light requests sent by others.", "Premium Support", BigDecimal.valueOf(1500.00));
+        SubscriptionDetails details = new SubscriptionDetails("Individual User", "Standard Plan", 100, 100, Intensity.MEDIUM);
+        Subscription subscription = new Subscription(2, details, "Adjustable intensity.", "Accept/Refuse light requests sent by others.", "Premium Support", BigDecimal.valueOf(1500.00));
         mockOrderRepository.addUserSubscription(userId, subscription);
 
         CreateOrderInput input = new CreateOrderInput(
@@ -209,7 +215,8 @@ class CreateOrderTest {
     void testExecuteFailedToSaveOrder() {
         // Arrange
         UUID userId = UUID.randomUUID();
-        Subscription subscription = new Subscription(2, "Individual User", "Standard Plan", 100, 100, Intensity.MEDIUM, "Adjustable intensity.", "Accept/Refuse light requests sent by others.", "Premium Support", BigDecimal.valueOf(1500.00));
+        SubscriptionDetails details = new SubscriptionDetails("Individual User", "Standard Plan", 100, 100, Intensity.MEDIUM);
+        Subscription subscription = new Subscription(2, details, "Adjustable intensity.", "Accept/Refuse light requests sent by others.", "Premium Support", BigDecimal.valueOf(1500.00));
         mockOrderRepository.addUserSubscription(userId, subscription);
         mockOrderRepository.setFailOnSave(true);
 
@@ -232,7 +239,8 @@ class CreateOrderTest {
     void testRangeExceedsMaximum() {
         // Arrange
         UUID userId = UUID.randomUUID();
-        Subscription subscription = new Subscription(1, "Individual User", "Basic Plan", 30, 50, Intensity.LOW, "Suitable for personal use", "Request light for small locations", "Basic Subscription", BigDecimal.valueOf(500.00));
+        SubscriptionDetails details = new SubscriptionDetails("Individual User", "Basic Plan", 30, 50, Intensity.LOW);
+        Subscription subscription = new Subscription(1, details, "Suitable for personal use", "Request light for small locations", "Basic Subscription", BigDecimal.valueOf(500.00));
         mockOrderRepository.addUserSubscription(userId, subscription);
 
         CreateOrderInput input = new CreateOrderInput(
@@ -253,7 +261,8 @@ class CreateOrderTest {
     void testDurationExceedsMaximum() {
         // Arrange
         UUID userId = UUID.randomUUID();
-        Subscription subscription = new Subscription(2, "Individual User", "Standard Plan", 100, 100, Intensity.MEDIUM, "Adjustable intensity.", "Accept/Refuse light requests sent by others.", "Premium Support", BigDecimal.valueOf(1500.00));
+        SubscriptionDetails details = new SubscriptionDetails("Individual User", "Standard Plan", 100, 100, Intensity.MEDIUM);
+        Subscription subscription = new Subscription(2, details, "Adjustable intensity.", "Accept/Refuse light requests sent by others.", "Premium Support", BigDecimal.valueOf(1500.00));
         mockOrderRepository.addUserSubscription(userId, subscription);
 
         CreateOrderInput input = new CreateOrderInput(

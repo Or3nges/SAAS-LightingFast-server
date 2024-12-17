@@ -23,7 +23,8 @@ class UserTest {
     @Test
     void testUserCreationWithSubscription() {
         // Arrange
-        Subscription subscription = new Subscription(1);
+        SubscriptionDetails details = new SubscriptionDetails("Basic", "Monthly", 10, 100, Intensity.getIntensityLevel("LOW"));
+        Subscription subscription = new Subscription(1, details, "Extra Info", "Request Info", "Support", BigDecimal.valueOf(19.99));
         User user = User.create(subscription);
 
         // Act & Assert
@@ -35,7 +36,8 @@ class UserTest {
     void testSetSubscription() {
         // Arrange
         User user = User.create();
-        Subscription subscription = new Subscription(2);
+        SubscriptionDetails details = new SubscriptionDetails("Basic", "Monthly", 10, 100, Intensity.getIntensityLevel("LOW"));
+        Subscription subscription = new Subscription(2, details, "Extra Info", "Request Info", "Support", BigDecimal.valueOf(19.99));
 
         // Act
         user.setSubscription(subscription);
@@ -47,7 +49,8 @@ class UserTest {
     @Test
     void testRemainingAllowedTime() {
         // Arrange
-        Subscription subscription = new Subscription(1, "Basic", "Monthly", 10, 100, Intensity.getIntensityLevel("High"), null, null, null, null);
+        SubscriptionDetails details = new SubscriptionDetails("Basic", "Monthly", 10, 100, Intensity.getIntensityLevel("HIGH"));
+        Subscription subscription = new Subscription(1, details, null, null, null, null);
         User user = User.create(subscription);
 
         // Act
@@ -60,7 +63,8 @@ class UserTest {
     @Test
     void testAddOrderSuccess() {
         // Arrange
-        Subscription subscription = new Subscription(1, "Basic", "Monthly", 10, 100, Intensity.getIntensityLevel("High"), null, null, null, null);
+        SubscriptionDetails details = new SubscriptionDetails("Basic", "Monthly", 10, 100, Intensity.getIntensityLevel("HIGH"));
+        Subscription subscription = new Subscription(1, details, null, null, null, null);
         User user = User.create(subscription);
         Order order = new Order(
                 new Location(51.0, 4.0),
@@ -81,7 +85,8 @@ class UserTest {
     @Test
     void testAddOrderFailDueToOverlap() {
         // Arrange
-        Subscription subscription = new Subscription(1, "Basic", "Monthly", 10, 100, Intensity.getIntensityLevel("High"), null, null, null, null);
+        SubscriptionDetails details = new SubscriptionDetails("Basic", "Monthly", 10, 100, Intensity.getIntensityLevel("HIGH"));
+        Subscription subscription = new Subscription(1, details, null, null, null, null);
         User user = User.create(subscription);
         Order order1 = new Order(
                 new Location(51.0, 4.0),
@@ -113,7 +118,8 @@ class UserTest {
     void testConstructorAndGetters() {
         // Arrange
         UUID userId = UUID.randomUUID();
-        Subscription subscription = new Subscription(1);
+        SubscriptionDetails details = new SubscriptionDetails("Basic", "Monthly", 10, 100, Intensity.getIntensityLevel("LOW"));
+        Subscription subscription = new Subscription(1, details, "Extra Info", "Request Info", "Support", BigDecimal.valueOf(19.99));
         User user = User.create(userId, subscription);
 
         // Act & Assert
@@ -124,7 +130,8 @@ class UserTest {
     @Test
     void testGetRemainingAllowedTimeInSeconds() {
         // Arrange
-        Subscription subscription = new Subscription(1, "TypeA", "PlanA", 10, 100, Intensity.getIntensityLevel("High"), "Extra1", "Request1", "Support1", BigDecimal.valueOf(99.99));
+        SubscriptionDetails details = new SubscriptionDetails("TypeA", "PlanA", 10, 100, Intensity.getIntensityLevel("HIGH"));
+        Subscription subscription = new Subscription(1, details, "Extra1", "Request1", "Support1", BigDecimal.valueOf(99.99));
         User user = User.create(subscription);
 
         // Act
@@ -137,11 +144,12 @@ class UserTest {
     @Test
     void testAddOrder() {
         // Arrange
-        Subscription subscription = new Subscription(1, "TypeA", "PlanA", 10, 100, Intensity.getIntensityLevel("High"), "Extra1", "Request1", "Support1", BigDecimal.valueOf(99.99));
+        SubscriptionDetails details = new SubscriptionDetails("TypeA", "PlanA", 10, 100, Intensity.getIntensityLevel("HIGH"));
+        Subscription subscription = new Subscription(1, details, "Extra1", "Request1", "Support1", BigDecimal.valueOf(99.99));
         User user = User.create(subscription);
         Order order = new Order(
                 new Location(37.7749, -122.4194),
-                Intensity.getIntensityLevel("High").getMaxPercentage(),
+                Intensity.getIntensityLevel("HIGH").getMaxPercentage(),
                 LocalDateTime.now(),
                 LocalDateTime.now().plusHours(1),
                 50,
@@ -159,7 +167,8 @@ class UserTest {
     @Test
     void testSetSubscriptionId() {
         // Arrange
-        Subscription subscription = new Subscription(1);
+        SubscriptionDetails details = new SubscriptionDetails("Basic", "Monthly", 10, 100, Intensity.getIntensityLevel("LOW"));
+        Subscription subscription = new Subscription(1, details, "Extra Info", "Request Info", "Support", BigDecimal.valueOf(19.99));
         User user = User.create(subscription);
 
         // Act
@@ -184,7 +193,8 @@ class UserTest {
     @Test
     void testAddOrderUnlimitedSubscription() {
         // Arrange
-        Subscription unlimitedSubscription = new Subscription(9, "Unlimited", "Lifetime", -1, 0, Intensity.getIntensityLevel("Ultra_High"), "Extra Info", "Request Info", "Support", BigDecimal.valueOf(199.99));
+        SubscriptionDetails details = new SubscriptionDetails("Unlimited", "Lifetime", -1, 0, Intensity.getIntensityLevel("ULTRA_HIGH"));
+        Subscription unlimitedSubscription = new Subscription(9, details, "Extra Info", "Request Info", "Support", BigDecimal.valueOf(199.99));
         User unlimitedUser = User.create(unlimitedSubscription);
         Order order = new Order(
                 new Location(51.0, 4.0),
@@ -206,7 +216,8 @@ class UserTest {
     @Test
     void testAddOrderExceedsAllowedTime() {
         // Arrange
-        Subscription subscription = new Subscription(1, "Basic", "Monthly", 1, 100, Intensity.getIntensityLevel("High"), null, null, null, null);
+        SubscriptionDetails details = new SubscriptionDetails("Basic", "Monthly", 1, 100, Intensity.getIntensityLevel("HIGH"));
+        Subscription subscription = new Subscription(1, details, null, null, null, null);
         User user = User.create(subscription);
         Order order1 = new Order(
                 new Location(51.0, 4.0),
@@ -257,7 +268,8 @@ class UserTest {
     @Test
     void testCanAddOrder() throws Exception {
         // Arrange
-        Subscription subscription = new Subscription(1, "Basic", "Monthly", 1, 100, Intensity.getIntensityLevel("High"), null, null, null, null);
+        SubscriptionDetails details = new SubscriptionDetails("Basic", "Monthly", 1, 100, Intensity.getIntensityLevel("HIGH"));
+        Subscription subscription = new Subscription(1, details, null, null, null, null);
         User user = User.create(subscription);
         Order order = new Order(
                 new Location(51.0, 4.0),
@@ -292,7 +304,8 @@ class UserTest {
     @Test
     void testGetRemainingAllowedTimeInSecondsWithUnlimitedSubscription() {
         // Arrange
-        Subscription unlimitedSubscription = new Subscription(3, "Individual User", "Premium Plan", -1, 150, Intensity.HIGH, "Customized scheduling and intensity control.", "Full control over light requests, including large spaces.", "24/24 Support", BigDecimal.valueOf(3000.00));
+        SubscriptionDetails details = new SubscriptionDetails("Premium Plan", "Individual User", -1, 150, Intensity.HIGH);
+        Subscription unlimitedSubscription = new Subscription(3, details, "Customized scheduling and intensity control.", "Full control over light requests, including large spaces.", "24/24 Support", BigDecimal.valueOf(3000.00));
         User user = User.create(unlimitedSubscription);
 
         // Act

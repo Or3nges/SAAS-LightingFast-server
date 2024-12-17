@@ -15,13 +15,12 @@ class IntensityTest {
 
     @BeforeEach
     void setUp() {
+        SubscriptionDetails details = new SubscriptionDetails("Basic", "Monthly", 10, 100, Intensity.getIntensityLevel("LOW"));
         subscriptionLow = new Subscription(
-                1, "Basic", "Monthly", 10, 100, Intensity.getIntensityLevel("LOW"), "Extra Info",
-                "Request Info", "Support", BigDecimal.valueOf(19.99)
+                1, details, "Extra Info", "Request Info", "Support", BigDecimal.valueOf(19.99)
         );
         subscriptionBasic = new Subscription(
-                1, "Basic", "Monthly", 10, 100, Intensity.getIntensityLevel("LOW"), "Extra Info",
-                "Request Info", "Support", BigDecimal.valueOf(19.99)
+                1, details, "Extra Info", "Request Info", "Support", BigDecimal.valueOf(19.99)
         );
     }
 
