@@ -5,6 +5,7 @@ import be.howest.adria.domain.Subscription;
 import be.howest.adria.domain.User;
 import be.howest.adria.infrastructure.persistence.repositories.mappers.SubscriptionsMapper;
 import be.howest.adria.infrastructure.persistence.shared.utils.JdbcConnection;
+import be.howest.adria.infrastructure.shared.utils.LogLauncher;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -25,10 +26,11 @@ public class SqliteUserSubscriptionRepository implements CreateUserSubscriptionR
             """;
 
     private static final String QRY_FIND_SUBSCRIPTION_BY_ID = """
-            SELECT *
-            FROM subscriptions
-            WHERE subscriptionId = ?;
-            """;
+        SELECT subscriptionId, subscriptionType, subscriptionPlan, hours, range, intensity,
+               extraInformation, requestInformation, subscriptionSupport, price
+        FROM subscriptions
+        WHERE subscriptionId = ?;
+        """;
 
     private final JdbcConnection jdbcConnection;
     private final SubscriptionsMapper subscriptionsMapper;
@@ -67,8 +69,7 @@ public class SqliteUserSubscriptionRepository implements CreateUserSubscriptionR
 
             connection.commit();
         } catch (SQLException e) {
-            LOGGER.log(Level.SEVERE, String.format("Failed to save user subscription for user ID: %s", user.getId()), e);
-            throw new IllegalStateException("Failed to save user subscription for user ID: " + user.getId(), e);
+            throw new LogLauncher(String.format("Failed to save user subscription for user ID: %s", user.getId()), e, LOGGER, Level.SEVERE);
         }
     }
 
@@ -86,8 +87,7 @@ public class SqliteUserSubscriptionRepository implements CreateUserSubscriptionR
                 }
             }
         } catch (SQLException e) {
-            LOGGER.log(Level.SEVERE, "Failed to find subscription by ID", e);
-            throw new IllegalStateException("Failed to find subscription by ID", e);
+            throw new LogLauncher("Failed to find subscription by ID", e, LOGGER, Level.SEVERE);
         }
     }
 
@@ -99,8 +99,7 @@ public class SqliteUserSubscriptionRepository implements CreateUserSubscriptionR
             int rowsUpdated = statement.executeUpdate();
             LOGGER.log(Level.INFO, "Number of rows updated: {0}", rowsUpdated);
         } catch (SQLException e) {
-            LOGGER.log(Level.SEVERE, "Failed to update user subscription", e);
-            throw e;
+            throw new LogLauncher("Failed to update user subscription", e, LOGGER, Level.SEVERE);
         }
     }
 }
