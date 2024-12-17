@@ -3,7 +3,7 @@ package be.howest.adria.infrastructure.persistence.repositories;
 import be.howest.adria.application.contracts.repositories.UserRepository;
 import be.howest.adria.domain.User;
 import be.howest.adria.infrastructure.persistence.shared.utils.JdbcConnection;
-import org.slf4j.LoggerFactory;
+import be.howest.adria.infrastructure.shared.utils.LogLauncher;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -17,7 +17,6 @@ import java.util.logging.Logger;
 public class SqliteUserRepository implements UserRepository {
 
     private static final Logger LOGGER = Logger.getLogger(SqliteUserRepository.class.getName());
-    private static final org.slf4j.Logger log = LoggerFactory.getLogger(SqliteUserRepository.class);
     private static SqliteUserRepository instance;
     private static final String QRY_BY_ID = """
             SELECT id
@@ -75,8 +74,7 @@ public class SqliteUserRepository implements UserRepository {
 
             return Optional.empty();
         } catch (SQLException e) {
-            LOGGER.log(Level.SEVERE, "Failed to retrieve user by id", e);
-            throw new IllegalStateException("Failed to retrieve user by id", e);
+            throw new LogLauncher("Failed to retrieve user by id", e, LOGGER, Level.SEVERE);
         }
     }
 
@@ -97,8 +95,7 @@ public class SqliteUserRepository implements UserRepository {
 
             return Optional.empty();
         } catch (SQLException e) {
-            LOGGER.log(Level.SEVERE, "Failed to query user by id", e);
-            throw new IllegalStateException("Failed to query user by id", e);
+            throw new LogLauncher("Failed to query user by id", e, LOGGER, Level.SEVERE);
         }
     }
 
@@ -123,8 +120,7 @@ public class SqliteUserRepository implements UserRepository {
             // Commit transaction
             connection.commit();
         } catch (SQLException e) {
-            LOGGER.log(Level.SEVERE, "Failed to save user", e);
-            throw new IllegalStateException("Failed to save user", e);
+            throw new LogLauncher("Failed to save user", e, LOGGER, Level.SEVERE);
         }
     }
 
@@ -136,8 +132,7 @@ public class SqliteUserRepository implements UserRepository {
             statement.setString(2, userId.toString());
             statement.executeUpdate();
         } catch (SQLException e) {
-            LOGGER.log(Level.SEVERE, "Failed to update subscription", e);
-            throw new IllegalStateException("Failed to update subscription", e);
+            throw new LogLauncher("Failed to update subscription", e, LOGGER, Level.SEVERE);
         }
     }
 }
