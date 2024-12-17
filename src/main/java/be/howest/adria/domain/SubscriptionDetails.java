@@ -15,23 +15,23 @@ public class SubscriptionDetails {
         this.intensity = intensity;
     }
 
-    public String getSubscriptionType() {
+    protected String getSubscriptionType() {
         return subscriptionType;
     }
 
-    public String getSubscriptionPlan() {
+    protected String getSubscriptionPlan() {
         return subscriptionPlan;
     }
 
-    public int getHours() {
+    protected int getHours() {
         return hours;
     }
 
-    public int getRange() {
+    protected int getRange() {
         return range;
     }
 
-    public Intensity getIntensity() {
+    protected Intensity getIntensity() {
         return intensity;
     }
 }
