@@ -40,7 +40,6 @@ public class CreateUserSubscriptionController implements Controller<Request> {
             userId = UUID.fromString(userIdString);
             LOGGER.log(Level.INFO, "UUID and int parsing completed successfully");
         } catch (IllegalArgumentException e) {
-            LOGGER.log(Level.SEVERE, "Invalid UUID or int string: {0}", e.getMessage());
             throw new IllegalArgumentException("Invalid UUID or int string: " + e.getMessage());
         }
 
