@@ -25,7 +25,7 @@ public class CreateOrderController implements Controller<Request> {
         LOGGER.log(Level.INFO, "Handling create order request");
 
         JsonObject params = request.body();
-        LOGGER.log(Level.INFO, "Request JSON: {0}", params.toString());
+        LOGGER.log(Level.INFO, "Request JSON: {0}", params);
 
         if (params == null) {
             LOGGER.log(Level.SEVERE, "Request data is null");
