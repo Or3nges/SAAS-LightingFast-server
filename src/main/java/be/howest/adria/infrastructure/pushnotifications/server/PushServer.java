@@ -51,7 +51,6 @@ public class PushServer implements EventNotifier {
     public void handleSubscription(RoutingContext ctx) {
         List<Subscription> subscriptions = subscriptionDb.getSubscriptions();
         Subscription subscription = gson.fromJson(ctx.body().asString(), Subscription.class);
-        subscriptions.clear();
         subscriptions.add(subscription);
         subscriptionDb.saveSubscriptions(subscriptions);
         ApiResult.created(ctx, subscription.endpoint);
