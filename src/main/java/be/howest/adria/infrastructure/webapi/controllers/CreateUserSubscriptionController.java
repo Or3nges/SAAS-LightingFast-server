@@ -44,7 +44,7 @@ public class CreateUserSubscriptionController implements Controller<Request> {
             throw new IllegalArgumentException("Invalid UUID or int string: " + e.getMessage());
         }
 
-        LOGGER.log(Level.INFO, "Creating CreateUserSubscriptionInput with userId: {0} and subscriptionId: {1}", new Object[]{userId.toString(), subscriptionId});
+        LOGGER.log(Level.INFO, "Creating CreateUserSubscriptionInput with userId: {0} and subscriptionId: {1}", new Object[]{userId, subscriptionId});
         CreateUserSubscriptionInput input = new CreateUserSubscriptionInput(userId.toString(), subscriptionId);
         LOGGER.log(Level.INFO, "CreateUserSubscriptionInput created: {0}", input);
 
