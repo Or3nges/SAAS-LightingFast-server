@@ -8,7 +8,6 @@ import be.howest.adria.infrastructure.webapi.shared.Request;
 import io.vertx.core.json.JsonObject;
 
 import java.time.LocalDateTime;
-import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -44,7 +43,7 @@ public class CreateOrderController implements Controller<Request> {
                 new Object[]{latitude, longitude, range, intensity, userId, duration});
 
         LocalDateTime startDateTime = LocalDateTime.now();
-        LocalDateTime endDateTime = startDateTime.plus(duration, ChronoUnit.MINUTES);
+        LocalDateTime endDateTime = startDateTime.plusMinutes(duration);
 
         CreateOrderInput input = new CreateOrderInput(userId, latitude, longitude, intensity, startDateTime, range, duration);
         try {
