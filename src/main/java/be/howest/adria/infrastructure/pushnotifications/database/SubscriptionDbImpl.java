@@ -1,7 +1,6 @@
 package be.howest.adria.infrastructure.pushnotifications.database;
 
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.FileReader;
 import java.io.IOException;
