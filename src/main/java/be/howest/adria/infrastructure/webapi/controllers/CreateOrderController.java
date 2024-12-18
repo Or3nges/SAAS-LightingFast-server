@@ -51,7 +51,6 @@ public class CreateOrderController implements Controller<Request> {
             createOrderUseCase.execute(input);
             LOGGER.log(Level.INFO, "Order created successfully");
         } catch (Exception e) {
-            LOGGER.log(Level.SEVERE, e, () -> "Failed to create order with input: " + input);
             throw new OrderCreationException("Failed to create order", e);
         }
     }
