@@ -21,11 +21,10 @@ public class VapidKeys {
     }
 
     public static KeyPairJson load(String vapidKeysPath) {
-        LOGGER.info("Loading VAPID keys from " + vapidKeysPath);
+        LOGGER.info(() -> "Loading VAPID keys from " + vapidKeysPath);
         File keysFile = new File(vapidKeysPath);
-        LOGGER.info("VAPID keys file found: " + keysFile.getAbsolutePath());
+        LOGGER.info(() -> "VAPID keys file found: " + keysFile.getAbsolutePath());
         return loadKeys(keysFile);
-
     }
 
     private static KeyPairJson loadKeys(File keysFile) {
