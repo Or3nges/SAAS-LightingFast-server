@@ -2,6 +2,7 @@ package be.howest.adria.infrastructure.persistence.repositories.mappers;
 
 import be.howest.adria.domain.Intensity;
 import be.howest.adria.domain.Subscription;
+import be.howest.adria.domain.SubscriptionDetails;
 
 import java.math.BigDecimal;
 import java.sql.ResultSet;
@@ -36,6 +37,8 @@ public class SubscriptionsMapper implements ResultSetMapper<Subscription> {
         String subscriptionSupport = resultSet.getString(SUBSCRIPTION_SUPPORT);
         BigDecimal price = resultSet.getBigDecimal(PRICE);
 
-        return new Subscription(subscriptionId, subscriptionType, subscriptionPlan, hours, range, intensity, extraInformation, requestInformation, subscriptionSupport, price);
+        SubscriptionDetails details = new SubscriptionDetails(subscriptionType, subscriptionPlan, hours, range, intensity);
+
+        return new Subscription(subscriptionId, details, extraInformation, requestInformation, subscriptionSupport, price);
     }
 }

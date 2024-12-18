@@ -9,9 +9,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class SubscriptionTest {
     @Test
     void testSubscriptionCreation() {
+        SubscriptionDetails details = new SubscriptionDetails("Basic", "Monthly", 10, 100, Intensity.getIntensityLevel("High"));
         Subscription subscription = new Subscription(
-                1, "Basic", "Monthly", 10, 100, Intensity.getIntensityLevel("High"), "Extra Info",
-                "Request Info", "Support", BigDecimal.valueOf(19.99)
+                1, details, "Extra Info", "Request Info", "Support", BigDecimal.valueOf(19.99)
         );
 
         assertEquals(1, subscription.getSubscriptionId());
@@ -28,43 +28,50 @@ class SubscriptionTest {
 
     @Test
     void testGetSubscriptionPlan() {
-        Subscription subscription = new Subscription(1, "Basic", "Monthly", 10, 100, Intensity.getIntensityLevel("High"), "Extra Info", "Request Info", "Support", BigDecimal.valueOf(19.99));
+        SubscriptionDetails details = new SubscriptionDetails("Basic", "Monthly", 10, 100, Intensity.getIntensityLevel("High"));
+        Subscription subscription = new Subscription(1, details, "Extra Info", "Request Info", "Support", BigDecimal.valueOf(19.99));
         assertEquals("Monthly", subscription.getSubscriptionPlan());
     }
 
     @Test
     void testGetRange() {
-        Subscription subscription = new Subscription(1, "Basic", "Monthly", 10, 100, Intensity.getIntensityLevel("High"), "Extra Info", "Request Info", "Support", BigDecimal.valueOf(19.99));
+        SubscriptionDetails details = new SubscriptionDetails("Basic", "Monthly", 10, 100, Intensity.getIntensityLevel("High"));
+        Subscription subscription = new Subscription(1, details, "Extra Info", "Request Info", "Support", BigDecimal.valueOf(19.99));
         assertEquals(100, subscription.getRange());
     }
 
     @Test
     void testGetIntensity() {
-        Subscription subscription = new Subscription(1, "Basic", "Monthly", 10, 100, Intensity.getIntensityLevel("High"), "Extra Info", "Request Info", "Support", BigDecimal.valueOf(19.99));
+        SubscriptionDetails details = new SubscriptionDetails("Basic", "Monthly", 10, 100, Intensity.getIntensityLevel("High"));
+        Subscription subscription = new Subscription(1, details, "Extra Info", "Request Info", "Support", BigDecimal.valueOf(19.99));
         assertEquals(Intensity.getIntensityLevel("High"), subscription.getIntensity());
     }
 
     @Test
     void testGetExtraInformation() {
-        Subscription subscription = new Subscription(1, "Basic", "Monthly", 10, 100, Intensity.getIntensityLevel("High"), "Extra Info", "Request Info", "Support", BigDecimal.valueOf(19.99));
+        SubscriptionDetails details = new SubscriptionDetails("Basic", "Monthly", 10, 100, Intensity.getIntensityLevel("High"));
+        Subscription subscription = new Subscription(1, details, "Extra Info", "Request Info", "Support", BigDecimal.valueOf(19.99));
         assertEquals("Extra Info", subscription.getExtraInformation());
     }
 
     @Test
     void testGetRequestInformation() {
-        Subscription subscription = new Subscription(1, "Basic", "Monthly", 10, 100, Intensity.getIntensityLevel("High"), "Extra Info", "Request Info", "Support", BigDecimal.valueOf(19.99));
+        SubscriptionDetails details = new SubscriptionDetails("Basic", "Monthly", 10, 100, Intensity.getIntensityLevel("High"));
+        Subscription subscription = new Subscription(1, details, "Extra Info", "Request Info", "Support", BigDecimal.valueOf(19.99));
         assertEquals("Request Info", subscription.getRequestInformation());
     }
 
     @Test
     void testGetSubscriptionSupport() {
-        Subscription subscription = new Subscription(1, "Basic", "Monthly", 10, 100, Intensity.getIntensityLevel("High"), "Extra Info", "Request Info", "Support", BigDecimal.valueOf(19.99));
+        SubscriptionDetails details = new SubscriptionDetails("Basic", "Monthly", 10, 100, Intensity.getIntensityLevel("High"));
+        Subscription subscription = new Subscription(1, details, "Extra Info", "Request Info", "Support", BigDecimal.valueOf(19.99));
         assertEquals("Support", subscription.getSubscriptionSupport());
     }
 
     @Test
     void testGetPrice() {
-        Subscription subscription = new Subscription(1, "Basic", "Monthly", 10, 100, Intensity.getIntensityLevel("High"), "Extra Info", "Request Info", "Support", BigDecimal.valueOf(19.99));
+        SubscriptionDetails details = new SubscriptionDetails("Basic", "Monthly", 10, 100, Intensity.getIntensityLevel("High"));
+        Subscription subscription = new Subscription(1, details, "Extra Info", "Request Info", "Support", BigDecimal.valueOf(19.99));
         assertEquals(BigDecimal.valueOf(19.99), subscription.getPrice());
     }
 }

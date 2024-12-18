@@ -14,13 +14,14 @@ public class Subscription {
     private String subscriptionSupport;
     private BigDecimal price;
 
-    public Subscription(int subscriptionId, String subscriptionType, String subscriptionPlan, int hours, int range, Intensity intensity, String extraInformation, String requestInformation, String subscriptionSupport, BigDecimal price) {
+    public Subscription(int subscriptionId, SubscriptionDetails details, String extraInformation,
+                        String requestInformation, String subscriptionSupport, BigDecimal price) {
         this.subscriptionId = subscriptionId;
-        this.subscriptionType = subscriptionType;
-        this.subscriptionPlan = subscriptionPlan;
-        this.hours = hours;
-        this.range = range;
-        this.intensity = intensity;
+        this.subscriptionType = details.getSubscriptionType();
+        this.subscriptionPlan = details.getSubscriptionPlan();
+        this.hours = details.getHours();
+        this.range = details.getRange();
+        this.intensity = details.getIntensity();
         this.extraInformation = extraInformation;
         this.requestInformation = requestInformation;
         this.subscriptionSupport = subscriptionSupport;
