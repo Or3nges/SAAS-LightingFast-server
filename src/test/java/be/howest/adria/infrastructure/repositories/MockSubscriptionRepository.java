@@ -14,8 +14,14 @@ public class MockSubscriptionRepository implements SubscriptionRepository {
         return new ArrayList<>(subscriptions);
     }
 
+    @Override
+    public void saveAll(List<Subscription> subscriptions) {
+        this.subscriptions.addAll(subscriptions);
+    }
+
     public void addSubscription(Subscription subscription) {
         subscriptions.add(subscription);
     }
+
 
 }
