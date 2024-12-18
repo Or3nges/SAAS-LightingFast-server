@@ -6,4 +6,5 @@ import java.util.List;
 
 public interface SubscriptionRepository {
     List<Subscription> findAll();
+    void saveAll(List<Subscription> subscriptions);
 }
