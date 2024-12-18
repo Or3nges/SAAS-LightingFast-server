@@ -74,7 +74,7 @@ public class WebApiControllerFactory {
         LOGGER.log(Level.INFO, "Creating GetAllSubscriptionController");
         GetSubscriptionsResponseHandler responseHandler = new GetSubscriptionsResponseHandler(ctx);
         GetAllSubscriptionsPresenter outputPort = new GetAllSubscriptionsPresenter(responseHandler);
-        GetAllSubscriptions useCase = new GetAllSubscriptions(subscriptionRepository, outputPort);
+        GetAllSubscriptions useCase = new GetAllSubscriptions(subscriptionRepository, outputPort, event);
         return new GetAllSubscriptionController(useCase);
     }
 
