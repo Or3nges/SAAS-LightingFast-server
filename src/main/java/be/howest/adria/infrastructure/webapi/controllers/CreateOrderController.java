@@ -3,6 +3,7 @@ package be.howest.adria.infrastructure.webapi.controllers;
 import be.howest.adria.application.contracts.usecases.UseCase;
 import be.howest.adria.application.taskly.CreateOrderInput;
 import be.howest.adria.infrastructure.shared.contracts.Controller;
+import be.howest.adria.infrastructure.shared.utils.OrderCreationException;
 import be.howest.adria.infrastructure.webapi.shared.Request;
 import io.vertx.core.json.JsonObject;
 
@@ -51,7 +52,7 @@ public class CreateOrderController implements Controller<Request> {
             LOGGER.log(Level.INFO, "Order created successfully");
         } catch (Exception e) {
             LOGGER.log(Level.SEVERE, e, () -> "Failed to create order with input: " + input);
-            throw new RuntimeException("Failed to create order", e);
+            throw new OrderCreationException("Failed to create order", e);
         }
     }
 }
