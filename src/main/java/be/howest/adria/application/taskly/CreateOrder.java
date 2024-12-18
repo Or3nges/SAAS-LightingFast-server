@@ -30,10 +30,10 @@ public class CreateOrder implements UseCase<CreateOrderInput> {
     public void execute(CreateOrderInput input) {
         LOGGER.log(Level.INFO, "Executing CreateOrder with input: {0}", input);
 
-        try {
-            UUID userId = input.getUserId();
-            LOGGER.log(Level.INFO, "User ID: {0}", userId);
+        UUID userId = input.getUserId();
+        LOGGER.log(Level.INFO, "User ID: {0}", userId);
 
+        try {
             Subscription subscription = orderRepository.findSubscriptionByUserId(userId);
             if (subscription == null) {
                 LOGGER.log(Level.SEVERE, "User does not have a valid subscription: {0}", userId);
@@ -59,9 +59,13 @@ public class CreateOrder implements UseCase<CreateOrderInput> {
             int orderId = orderRepository.findOrderId(order);
             outputPort.present(new CreateOrderOutput(String.valueOf(orderId)));
             LOGGER.log(Level.INFO, "CreateOrder execution completed for user ID: {0}", userId);
+        } catch (OrderCreationException | IntensityException e) {
+            LOGGER.log(Level.SEVERE, "Error during CreateOrder execution: {0}", e.getMessage());
+            outputPort.present(new CreateOrderOutput("Error: " + e.getMessage()));
+            throw e;
         } catch (Exception e) {
-            LOGGER.log(Level.SEVERE, "Error executing CreateOrder: {0}", e.getMessage());
-            outputPort.present(new CreateOrderOutput(e.getMessage()));
+            LOGGER.log(Level.SEVERE, "Unexpected error during CreateOrder execution: {0}", e.getMessage());
+            throw new OrderCreationException("Failed to save order for user ID: " + userId, e);
         }
     }
 
