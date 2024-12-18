@@ -22,7 +22,7 @@ public class CreateUserSubscriptionController implements Controller<Request> {
     @Override
     public void handle(Request request) {
         LOGGER.log(Level.INFO, "Handling create user subscription request");
-        LOGGER.log(Level.INFO, "Request body: {0}", request.body().toString());
+        LOGGER.log(Level.INFO, "Request body: {0}", request.body());
         String userIdString = request.body().getString("userId");
         int subscriptionId = request.body().getInteger("subscriptionId");
 
