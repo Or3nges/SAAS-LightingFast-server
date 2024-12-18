@@ -22,6 +22,4 @@ public class MockSubscriptionRepository implements SubscriptionRepository {
     public void addSubscription(Subscription subscription) {
         subscriptions.add(subscription);
     }
-
-
 }
