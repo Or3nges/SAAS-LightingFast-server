@@ -320,7 +320,7 @@ components:
           type: number
           format: float
           description: Total price of the order
-        customerId:
+        userId:
           type: string
           description: Unique identifier for the customer placing the order
         location:
@@ -340,7 +340,7 @@ components:
       required:
         - range
         - intensity
-        - customerId
+        - userId
         - location
         - duration
 
