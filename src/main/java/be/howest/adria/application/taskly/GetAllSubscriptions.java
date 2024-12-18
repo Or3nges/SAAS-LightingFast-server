@@ -21,7 +21,7 @@ public class GetAllSubscriptions implements UseCase<Void> {
 
     @Override
     public void execute(Void input) {
-        eventNotifier.publish("PROMO");
+        eventNotifier.publish("Prices will increase soon!");
         outputPort.present(new GetAllSubscriptionsOutput(subscriptionRepository.findAll()));
     }
 }
