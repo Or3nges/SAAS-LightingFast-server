@@ -66,7 +66,7 @@ public class WebApiControllerFactory {
         LOGGER.log(Level.INFO, "Creating CreateUserController");
         CreateUserResponseHandler responseHandler = new CreateUserResponseHandler(ctx);
         CreateUserPresenter outputPort = new CreateUserPresenter(responseHandler);
-        CreateUser useCase = new CreateUser(userRepository, outputPort, event);
+        CreateUser useCase = new CreateUser(userRepository, outputPort);
         return new CreateUserController(useCase);
     }
 
