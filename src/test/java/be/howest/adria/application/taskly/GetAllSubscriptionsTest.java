@@ -23,7 +23,7 @@ class GetAllSubscriptionsTest {
     void setup() {
         mockSubscriptionRepository = new MockSubscriptionRepository();
         outputPort = new MockOutputPort<>();
-        getAllSubscriptions = new GetAllSubscriptions(mockSubscriptionRepository, outputPort);
+        getAllSubscriptions = new GetAllSubscriptions(mockSubscriptionRepository, outputPort, System.out::println);
     }
 
     @Test
