@@ -4,6 +4,7 @@ import be.howest.adria.application.contracts.repositories.SubscriptionRepository
 import be.howest.adria.domain.Subscription;
 import be.howest.adria.infrastructure.persistence.repositories.mappers.ResultSetMapper;
 import be.howest.adria.infrastructure.persistence.shared.utils.JdbcConnection;
+import be.howest.adria.infrastructure.shared.utils.LogLauncher;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -20,7 +21,16 @@ public class SqliteGetAllSubscriptions implements SubscriptionRepository {
     private final JdbcConnection jdbcConnection;
     private final ResultSetMapper<Subscription> subscriptionMapper;
 
-    private static final String QRY_SELECT_ALL_SUBSCRIPTIONS = "SELECT * FROM subscriptions";
+    private static final String QRY_SELECT_ALL_SUBSCRIPTIONS = """
+    SELECT subscriptionId, subscriptionType, subscriptionPlan, hours, range, intensity, extraInformation,
+           requestInformation, subscriptionSupport, price
+    FROM subscriptions
+    """;
+    private static final String QRY_INSERT_SUBSCRIPTION = """
+        INSERT INTO subscriptions (subscriptionType, subscriptionPlan, hours, range, intensity, extraInformation, 
+                                   requestInformation, subscriptionSupport, price) 
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """;
 
     public SqliteGetAllSubscriptions(JdbcConnection jdbcConnection, ResultSetMapper<Subscription> subscriptionMapper) {
         this.jdbcConnection = jdbcConnection;
@@ -39,10 +49,34 @@ public class SqliteGetAllSubscriptions implements SubscriptionRepository {
             }
 
         } catch (Exception e) {
-            LOGGER.log(Level.SEVERE, "Could not retrieve subscriptions from database", e);
-            throw new IllegalStateException("Could not retrieve subscriptions from database", e);
+            throw new LogLauncher("Could not retrieve subscriptions from database", e, LOGGER, Level.SEVERE);
         }
         return subscriptions;
+    }
+
+    @Override
+    public void saveAll(List<Subscription> subscriptions) {
+        try (Connection connection = jdbcConnection.getConnection()) {
+            connection.setAutoCommit(false);
+            try (PreparedStatement statement = connection.prepareStatement(QRY_INSERT_SUBSCRIPTION)) {
+                for (Subscription subscription : subscriptions) {
+                    statement.setString(1, subscription.getSubscriptionType());
+                    statement.setString(2, subscription.getSubscriptionPlan());
+                    statement.setInt(3, subscription.getHours());
+                    statement.setInt(4, subscription.getRange());
+                    statement.setString(5, subscription.getIntensity().name());
+                    statement.setString(6, subscription.getExtraInformation());
+                    statement.setString(7, subscription.getRequestInformation());
+                    statement.setString(8, subscription.getSubscriptionSupport());
+                    statement.setBigDecimal(9, subscription.getPrice());
+                    statement.addBatch();
+                }
+                statement.executeBatch();
+            }
+            connection.commit();
+        } catch (Exception e) {
+            throw new LogLauncher("Could not save subscriptions to database", e, LOGGER, Level.SEVERE);
+        }
     }
 
     public static SubscriptionRepository initialize(JdbcConnection jdbcConnection, ResultSetMapper<Subscription> subscriptionMapper) {
