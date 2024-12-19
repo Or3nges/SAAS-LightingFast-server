@@ -26,11 +26,11 @@ public class SqliteUserSubscriptionRepository implements CreateUserSubscriptionR
             """;
 
     private static final String QRY_FIND_SUBSCRIPTION_BY_ID = """
-        SELECT subscriptionId, subscriptionType, subscriptionPlan, hours, range, intensity,
-               extraInformation, requestInformation, subscriptionSupport, price
-        FROM subscriptions
-        WHERE subscriptionId = ?;
-        """;
+            SELECT subscriptionId, subscriptionType, subscriptionPlan, hours, range, intensity,
+            extraInformation, requestInformation, subscriptionSupport, price
+            FROM subscriptions
+            WHERE subscriptionId = ?;
+            """;
 
     private final JdbcConnection jdbcConnection;
     private final SubscriptionsMapper subscriptionsMapper;
