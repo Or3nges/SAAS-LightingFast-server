@@ -1,32 +1,14 @@
 package be.howest.adria.main.factories;
 
 import be.howest.adria.application.contracts.EventNotifier;
-import be.howest.adria.application.contracts.repositories.OrderRepository;
-import be.howest.adria.application.contracts.repositories.SubscriptionRepository;
-import be.howest.adria.application.contracts.repositories.UserRepository;
-import be.howest.adria.application.contracts.repositories.CreateUserSubscriptionRepository;
-import be.howest.adria.application.taskly.CreateOrder;
-import be.howest.adria.application.taskly.CreateUser;
-import be.howest.adria.application.taskly.CreateUserSubscription;
-import be.howest.adria.application.taskly.GetAllSubscriptions;
-import be.howest.adria.infrastructure.persistence.repositories.SqliteGetAllSubscriptions;
-import be.howest.adria.infrastructure.persistence.repositories.SqliteOrderRepository;
-import be.howest.adria.infrastructure.persistence.repositories.SqliteUserRepository;
-import be.howest.adria.infrastructure.persistence.repositories.SqliteUserSubscriptionRepository;
+import be.howest.adria.application.contracts.repositories.*;
+import be.howest.adria.application.taskly.*;
+import be.howest.adria.infrastructure.persistence.repositories.*;
 import be.howest.adria.infrastructure.pushnotifications.server.PushServer;
 import be.howest.adria.infrastructure.shared.contracts.Controller;
-import be.howest.adria.infrastructure.webapi.controllers.CreateOrderController;
-import be.howest.adria.infrastructure.webapi.controllers.CreateUserController;
-import be.howest.adria.infrastructure.webapi.controllers.GetAllSubscriptionController;
-import be.howest.adria.infrastructure.webapi.controllers.CreateUserSubscriptionController;
-import be.howest.adria.infrastructure.webapi.presenters.CreateOrderPresenter;
-import be.howest.adria.infrastructure.webapi.presenters.CreateUserPresenter;
-import be.howest.adria.infrastructure.webapi.presenters.CreateUserSubscriptionPresenter;
-import be.howest.adria.infrastructure.webapi.presenters.GetAllSubscriptionsPresenter;
-import be.howest.adria.infrastructure.webapi.responsehandlers.CreateOrderResponseHandler;
-import be.howest.adria.infrastructure.webapi.responsehandlers.CreateUserResponseHandler;
-import be.howest.adria.infrastructure.webapi.responsehandlers.CreateUserSubscriptionResponseHandler;
-import be.howest.adria.infrastructure.webapi.responsehandlers.GetSubscriptionsResponseHandler;
+import be.howest.adria.infrastructure.webapi.controllers.*;
+import be.howest.adria.infrastructure.webapi.presenters.*;
+import be.howest.adria.infrastructure.webapi.responsehandlers.*;
 import be.howest.adria.infrastructure.webapi.shared.Request;
 import io.vertx.ext.web.RoutingContext;
 
@@ -41,6 +23,7 @@ public class WebApiControllerFactory {
     private final UserRepository userRepository = SqliteUserRepository.instance();
     private final OrderRepository orderRepository = SqliteOrderRepository.instance();
     private final CreateUserSubscriptionRepository userSubscriptionRepository = SqliteUserSubscriptionRepository.instance();
+    private final LocationsRepository locationsRepository = SqliteGetAllLocationsRepository.instance();
 
     public static WebApiControllerFactory instance() {
         return instance;
@@ -55,6 +38,7 @@ public class WebApiControllerFactory {
             case "CreateUser" -> createCreateUserController(ctx);
             case "CreateOrder" -> createCreateOrderController(ctx);
             case "CreateSubscription" -> createCreateUserSubscriptionController(ctx);
+            case "GetAllLocations" -> createGetAllLocationsController(ctx);
             default -> {
                 LOGGER.log(Level.SEVERE, "Unknown operationId: {0}", operationId);
                 throw new IllegalArgumentException("Unknown operationId: " + operationId);
@@ -108,5 +92,13 @@ public class WebApiControllerFactory {
 
         LOGGER.log(Level.INFO, "Returning new CreateUserSubscriptionController");
         return new CreateUserSubscriptionController(useCase);
+    }
+
+    private Controller<Request> createGetAllLocationsController(RoutingContext ctx) {
+        LOGGER.log(Level.INFO, "Creating GetAllLocationsController");
+        CreateGetAllLocationsResponseHandler responseHandler = new CreateGetAllLocationsResponseHandler(ctx);
+        CreateGetAllLocationsPresenter outputPort = new CreateGetAllLocationsPresenter(responseHandler);
+        GetAllLocations useCase = new GetAllLocations(locationsRepository, outputPort);
+        return new GetAllLocationsController(useCase);
     }
 }
