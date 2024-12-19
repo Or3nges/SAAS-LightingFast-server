@@ -23,9 +23,8 @@ public class ApiResult {
                 .end();
     }
 
-    public static void created(RoutingContext ctx, String location, Object body) {
+    public static void createdWithBody(RoutingContext ctx, Object body) {
         ctx.response()
-                .putHeader("Location", location)
                 .putHeader(CONTENT_TYPE_HEADER, "application/json")
                 .setStatusCode(201)
                 .end(gson.toJson(body));

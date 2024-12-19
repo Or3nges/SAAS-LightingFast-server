@@ -16,6 +16,6 @@ public class CreateOrderResponseHandler implements ResponseHandler<String> {
     public void handle(String result) {
         JsonObject responseBody = new JsonObject();
         responseBody.put("orderId", result);
-        ApiResult.created(ctx, "/orders/" + result, responseBody);
+        ApiResult.createdWithBody(ctx, responseBody);
     }
 }

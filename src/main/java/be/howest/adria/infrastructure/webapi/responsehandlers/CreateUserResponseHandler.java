@@ -13,6 +13,6 @@ public class CreateUserResponseHandler implements ResponseHandler<String> {
 
     @Override
     public void handle(String userId) {
-        ApiResult.created(ctx, "/users/" + userId, userId);
+        ApiResult.createdWithBody(ctx, userId);
     }
 }

@@ -34,8 +34,10 @@ CREATE TABLE orders
     orderId      INTEGER  not null primary key autoincrement,
     latitude     DOUBLE   NOT NULL,
     longitude    DOUBLE   NOT NULL,
-    intensity    VARCHAR(255) NOT NULL,
-    startingtime DATETIME NOT NULL,
+    intensity    interval [0, 100] NOT NULL,
+    startTime    DATETIME NOT NULL,
+    endTime      DATETIME NOT NULL,
+    range        INTEGER  NOT NULL,
     userid       VARCHAR  NOT NULL,
     FOREIGN KEY (userid) REFERENCES users(id)
 );

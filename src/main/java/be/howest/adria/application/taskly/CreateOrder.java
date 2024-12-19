@@ -43,15 +43,15 @@ public class CreateOrder implements UseCase<CreateOrderInput> {
 
             validateOrder(input, subscription);
 
-            Order order = new Order(
-                    new Location(input.getLatitude(), input.getLongitude()),
-                    input.getIntensity(),
-                    input.getStartingTime(),
-                    input.getStartingTime().plusSeconds(input.getDuration()),
-                    input.getRange(),
-                    userId.toString()
-            );
-            LOGGER.log(Level.INFO, "Order created: {0}", order);
+        Order order = new Order(
+                new Location(input.getLatitude(), input.getLongitude()),
+                input.getIntensity(),
+                input.getStartTime(),
+                input.getEndTime(),
+                input.getRange(),
+                userId.toString()
+        );
+        LOGGER.log(Level.INFO, "Order created: {0}", order);
 
             orderRepository.save(order);
             LOGGER.log(Level.INFO, "Order saved to repository");
