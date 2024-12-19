@@ -36,6 +36,8 @@ CREATE TABLE orders
     longitude    DOUBLE   NOT NULL,
     intensity    VARCHAR(255) NOT NULL,
     startingtime DATETIME NOT NULL,
+    endtime      DATETIME NOT NULL,
+    range        INTEGER  NOT NULL,
     userid       VARCHAR  NOT NULL,
     FOREIGN KEY (userid) REFERENCES users(id)
 );
