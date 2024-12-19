@@ -185,6 +185,28 @@ paths:
         "500":
           description: Internal server error
 
+  /api/GetAllLocations:
+    get:
+      operationId: GetAllLocations
+      summary: Retrieve All Locations
+      description: Returns a list of all locations with optional filters.
+      tags:
+        - Locations
+      responses:
+        "200":
+          description: Successful response with location data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Locations'
+        "400":
+          description: Invalid query parameters
+        "500":
+          description: Internal server error
+
+
   /api/CreateUser:
     post:
       summary: Create a New User
@@ -356,3 +378,18 @@ components:
       required:
         - userId
         - subscriptionId
+
+    Locations:
+      type: array
+      items:
+        type: object
+        properties:
+          latitude:
+            type: string
+            description: Latitude of the location
+          longitude:
+            type: string
+            description: Longitude of the location
+          duration:
+            type: number
+            description: Duration
