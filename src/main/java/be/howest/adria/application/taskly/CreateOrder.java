@@ -36,7 +36,7 @@ public class CreateOrder implements UseCase<CreateOrderInput> {
         Subscription subscription = orderRepository.findSubscriptionByUserId(userId);
         if (subscription == null) {
             LOGGER.log(Level.SEVERE, "User does not have a valid subscription: {0}", userId);
-            throw new OrderCreationException("User does not have a valid subscription");
+            throw new OrderCreationException("User does not have a valid subscription: " + userId);
         }
         LOGGER.log(Level.INFO, "Subscription found: {0}", subscription);
 
@@ -45,8 +45,8 @@ public class CreateOrder implements UseCase<CreateOrderInput> {
         Order order = new Order(
                 new Location(input.getLatitude(), input.getLongitude()),
                 input.getIntensity(),
-                input.getStartingTime(),
-                input.getStartingTime().plusSeconds(input.getDuration()),
+                input.getStartTime(),
+                input.getEndTime(),
                 input.getRange(),
                 userId.toString()
         );
