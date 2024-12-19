@@ -13,6 +13,6 @@ public class CreateOrderResponseHandler implements ResponseHandler<String> {
 
     @Override
     public void handle(String orderId) {
-        ApiResult.created(ctx, "/orders/" + orderId);
+        ApiResult.createdWithBody(ctx, orderId);
     }
 }

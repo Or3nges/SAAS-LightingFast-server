@@ -13,6 +13,6 @@ public class CreateUserSubscriptionResponseHandler implements ResponseHandler<St
     }
     @Override
     public void handle(String subscriptionId) {
-        ApiResult.created(ctx, "/subscriptions/" + subscriptionId);
+        ApiResult.createdWithBody(ctx, subscriptionId);
     }
 }
