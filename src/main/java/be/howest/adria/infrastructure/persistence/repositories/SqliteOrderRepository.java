@@ -5,6 +5,7 @@ import be.howest.adria.domain.Order;
 import be.howest.adria.domain.Subscription;
 import be.howest.adria.infrastructure.persistence.repositories.mappers.SubscriptionsMapper;
 import be.howest.adria.infrastructure.persistence.shared.utils.JdbcConnection;
+import be.howest.adria.infrastructure.shared.utils.LogLauncher;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -27,14 +28,14 @@ public class SqliteOrderRepository implements OrderRepository {
             """;
 
     private static final String QRY_INSERT_ORDER = """
-            INSERT INTO orders (latitude, longitude, intensity, startingtime, userid)
-            VALUES (?, ?, ?, ?, ?);
+            INSERT INTO orders (latitude, longitude, intensity, startTime, endTime, range, userid)
+            VALUES (?, ?, ?, ?, ?, ?, ?);
             """;
 
     private static final String QRY_FIND_ORDER_ID = """
             SELECT orderId
             FROM orders
-            WHERE latitude = ? AND longitude = ? AND intensity = ? AND startingtime = ? AND userid = ?;
+            WHERE latitude = ? AND longitude = ? AND intensity = ? AND startTime = ? AND endTime = ? AND range = ? AND userid = ?;
             """;
 
     private final JdbcConnection jdbcConnection;
@@ -92,8 +93,7 @@ public class SqliteOrderRepository implements OrderRepository {
             LOGGER.log(Level.INFO, "Order saved successfully, rows inserted: {0}", rowsInserted);
         } catch (SQLException e) {
             LOGGER.log(Level.SEVERE, "Failed to save order: {0}", order);
-            throw new IllegalStateException("Failed to save order", e);
-        }
+            throw new LogLauncher("Failed to save order", e, LOGGER, Level.SEVERE);        }
     }
 
     @Override
@@ -122,6 +122,8 @@ public class SqliteOrderRepository implements OrderRepository {
         statement.setDouble(2, order.getLocation().getLongitude());
         statement.setInt(3, order.getIntensity());
         statement.setTimestamp(4, java.sql.Timestamp.valueOf(order.getStartTime()));
-        statement.setString(5, order.getUserId());
+        statement.setTimestamp(5, java.sql.Timestamp.valueOf(order.getEndTime()));
+        statement.setInt(6, order.getRange());
+        statement.setString(7, order.getUserId());
     }
 }

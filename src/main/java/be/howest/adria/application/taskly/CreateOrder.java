@@ -33,14 +33,15 @@ public class CreateOrder implements UseCase<CreateOrderInput> {
         UUID userId = input.getUserId();
         LOGGER.log(Level.INFO, "User ID: {0}", userId);
 
-        Subscription subscription = orderRepository.findSubscriptionByUserId(userId);
-        if (subscription == null) {
-            LOGGER.log(Level.SEVERE, "User does not have a valid subscription: {0}", userId);
-            throw new OrderCreationException("User does not have a valid subscription: " + userId);
-        }
-        LOGGER.log(Level.INFO, "Subscription found: {0}", subscription);
+        try {
+            Subscription subscription = orderRepository.findSubscriptionByUserId(userId);
+            if (subscription == null) {
+                LOGGER.log(Level.SEVERE, "User does not have a valid subscription: {0}", userId);
+                throw new OrderCreationException("User does not have a valid subscription");
+            }
+            LOGGER.log(Level.INFO, "Subscription found: {0}", subscription);
 
-        validateOrder(input, subscription);
+            validateOrder(input, subscription);
 
         Order order = new Order(
                 new Location(input.getLatitude(), input.getLongitude()),
@@ -52,17 +53,20 @@ public class CreateOrder implements UseCase<CreateOrderInput> {
         );
         LOGGER.log(Level.INFO, "Order created: {0}", order);
 
-        try {
             orderRepository.save(order);
             LOGGER.log(Level.INFO, "Order saved to repository");
+
+            int orderId = orderRepository.findOrderId(order);
+            outputPort.present(new CreateOrderOutput(String.valueOf(orderId)));
+            LOGGER.log(Level.INFO, "CreateOrder execution completed for user ID: {0}", userId);
+        } catch (OrderCreationException | IntensityException e) {
+            LOGGER.log(Level.SEVERE, "Error during CreateOrder execution: {0}", e.getMessage());
+            outputPort.present(new CreateOrderOutput("Error: " + e.getMessage()));
+            throw e;
         } catch (Exception e) {
-            LOGGER.log(Level.SEVERE, "Failed to save order: {0}", new Object[]{order});
+            LOGGER.log(Level.SEVERE, "Unexpected error during CreateOrder execution: {0}", e.getMessage());
             throw new OrderCreationException("Failed to save order for user ID: " + userId, e);
         }
-
-        int orderId = orderRepository.findOrderId(order);
-        outputPort.present(new CreateOrderOutput(String.valueOf(orderId)));
-        LOGGER.log(Level.INFO, "CreateOrder execution completed for user ID: {0}", userId);
     }
 
     private void validateIntensity(int intensity, Subscription subscription) {

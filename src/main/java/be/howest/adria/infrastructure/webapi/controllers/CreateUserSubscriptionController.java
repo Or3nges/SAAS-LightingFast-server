@@ -22,7 +22,7 @@ public class CreateUserSubscriptionController implements Controller<Request> {
     @Override
     public void handle(Request request) {
         LOGGER.log(Level.INFO, "Handling create user subscription request");
-        LOGGER.log(Level.INFO, "Request body: {0}", request.body().toString());
+        LOGGER.log(Level.INFO, "Request body: {0}", request.body());
         String userIdString = request.body().getString("userId");
         int subscriptionId = request.body().getInteger("subscriptionId");
 
@@ -40,11 +40,10 @@ public class CreateUserSubscriptionController implements Controller<Request> {
             userId = UUID.fromString(userIdString);
             LOGGER.log(Level.INFO, "UUID and int parsing completed successfully");
         } catch (IllegalArgumentException e) {
-            LOGGER.log(Level.SEVERE, "Invalid UUID or int string: {0}", e.getMessage());
             throw new IllegalArgumentException("Invalid UUID or int string: " + e.getMessage());
         }
 
-        LOGGER.log(Level.INFO, "Creating CreateUserSubscriptionInput with userId: {0} and subscriptionId: {1}", new Object[]{userId.toString(), subscriptionId});
+        LOGGER.log(Level.INFO, "Creating CreateUserSubscriptionInput with userId: {0} and subscriptionId: {1}", new Object[]{userId, subscriptionId});
         CreateUserSubscriptionInput input = new CreateUserSubscriptionInput(userId.toString(), subscriptionId);
         LOGGER.log(Level.INFO, "CreateUserSubscriptionInput created: {0}", input);
 

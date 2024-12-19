@@ -3,11 +3,11 @@ package be.howest.adria.infrastructure.webapi.controllers;
 import be.howest.adria.application.contracts.usecases.UseCase;
 import be.howest.adria.application.taskly.CreateOrderInput;
 import be.howest.adria.infrastructure.shared.contracts.Controller;
+import be.howest.adria.infrastructure.shared.utils.OrderCreationException;
 import be.howest.adria.infrastructure.webapi.shared.Request;
 import io.vertx.core.json.JsonObject;
 
 import java.time.LocalDateTime;
-import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -25,7 +25,7 @@ public class CreateOrderController implements Controller<Request> {
         LOGGER.log(Level.INFO, "Handling create order request");
 
         JsonObject params = request.body();
-        LOGGER.log(Level.INFO, "Request JSON: {0}", params.toString());
+        LOGGER.log(Level.INFO, "Request JSON: {0}", params);
 
         if (params == null) {
             LOGGER.log(Level.SEVERE, "Request data is null");
@@ -43,15 +43,14 @@ public class CreateOrderController implements Controller<Request> {
                 new Object[]{latitude, longitude, range, intensity, userId, duration});
 
         LocalDateTime startDateTime = LocalDateTime.now();
-        LocalDateTime endDateTime = startDateTime.plus(duration, ChronoUnit.MINUTES);
+        LocalDateTime endDateTime = startDateTime.plusMinutes(duration);
 
         CreateOrderInput input = new CreateOrderInput(userId, latitude, longitude, intensity, startDateTime, range, duration);
         try {
             createOrderUseCase.execute(input);
             LOGGER.log(Level.INFO, "Order created successfully");
         } catch (Exception e) {
-            LOGGER.log(Level.SEVERE, "Failed to create order with input: " + input, e);
-            throw new RuntimeException("Failed to create order", e);
+            throw new OrderCreationException("Failed to create order", e);
         }
     }
 }

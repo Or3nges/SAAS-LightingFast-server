@@ -9,11 +9,8 @@ import be.howest.adria.infrastructure.persistence.repositories.SqliteUserSubscri
 import be.howest.adria.infrastructure.persistence.repositories.mappers.SubscriptionsMapper;
 import be.howest.adria.infrastructure.persistence.shared.utils.JdbcConnection;
 import be.howest.adria.infrastructure.shared.utils.Config;
-import java.util.logging.Logger;
-import java.util.logging.Level;
 
 public class PersistenceModule {
-  private static final Logger LOGGER = Logger.getLogger(PersistenceModule.class.getName());
   private static Config config;
 
   public static void init(Config cfg) {
@@ -37,19 +34,15 @@ public class PersistenceModule {
 
   private static void migrateReadDatabase() {
     String migrationFilePath = config.readSetting("sqlite.migration.file");
-    LOGGER.log(Level.INFO, "Migrating database with file {0}", migrationFilePath);
     Migration.migrate(migrationFilePath, JdbcConnection.instance());
-    LOGGER.info("Migration Completed");
   }
 
   private static void seedDatabase() {
-    LOGGER.info("Creating new seeder");
     Seeder seeder = new Seeder(
             SqliteGetAllSubscriptions.instance()
     );
 
     seeder.seed();
-    LOGGER.info("Seeding Completed");
   }
 
   private PersistenceModule() {
