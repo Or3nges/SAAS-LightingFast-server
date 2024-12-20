@@ -22,19 +22,33 @@ public class SqliteGetAllSubscriptions implements SubscriptionRepository {
     private final ResultSetMapper<Subscription> subscriptionMapper;
 
     private static final String QRY_SELECT_ALL_SUBSCRIPTIONS = """
-    SELECT subscriptionId, subscriptionType, subscriptionPlan, hours, range, intensity, extraInformation,
+           SELECT subscriptionId, subscriptionType, subscriptionPlan, hours, range, intensity, extraInformation,
            requestInformation, subscriptionSupport, price
-    FROM subscriptions
-    """;
+           FROM subscriptions
+           """;
     private static final String QRY_INSERT_SUBSCRIPTION = """
-        INSERT INTO subscriptions (subscriptionType, subscriptionPlan, hours, range, intensity, extraInformation, 
-                                   requestInformation, subscriptionSupport, price) 
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-        """;
+               INSERT INTO subscriptions (subscriptionType, subscriptionPlan, hours, range, intensity, extraInformation,
+               requestInformation, subscriptionSupport, price)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+               """;
 
-    public SqliteGetAllSubscriptions(JdbcConnection jdbcConnection, ResultSetMapper<Subscription> subscriptionMapper) {
+    private SqliteGetAllSubscriptions(JdbcConnection jdbcConnection, ResultSetMapper<Subscription> subscriptionMapper) {
         this.jdbcConnection = jdbcConnection;
         this.subscriptionMapper = subscriptionMapper;
+    }
+
+    public static SubscriptionRepository initialize(JdbcConnection jdbcConnection, ResultSetMapper<Subscription> subscriptionMapper) {
+        if (instance == null) {
+            instance = new SqliteGetAllSubscriptions(jdbcConnection, subscriptionMapper);
+        }
+        return instance;
+    }
+
+    public static SubscriptionRepository instance() {
+        if (instance == null) {
+            throw new IllegalStateException("Repository is not initialized");
+        }
+        return instance;
     }
 
     @Override
@@ -77,19 +91,5 @@ public class SqliteGetAllSubscriptions implements SubscriptionRepository {
         } catch (Exception e) {
             throw new LogLauncher("Could not save subscriptions to database", e, LOGGER, Level.SEVERE);
         }
-    }
-
-    public static SubscriptionRepository initialize(JdbcConnection jdbcConnection, ResultSetMapper<Subscription> subscriptionMapper) {
-        if (instance == null) {
-            instance = new SqliteGetAllSubscriptions(jdbcConnection, subscriptionMapper);
-        }
-        return instance;
-    }
-
-    public static SubscriptionRepository instance() {
-        if (instance == null) {
-            throw new IllegalStateException("Repository is not initialized");
-        }
-        return instance;
     }
 }
