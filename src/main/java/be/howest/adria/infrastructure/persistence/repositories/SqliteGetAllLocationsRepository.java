@@ -26,6 +26,11 @@ public class SqliteGetAllLocationsRepository implements LocationsRepository {
     FROM orders
     """;
 
+    private static final String QRY_COUNT_ALL_LOCATIONS = """
+    SELECT COUNT(*)
+    FROM orders
+    """;
+
     private SqliteGetAllLocationsRepository(JdbcConnection jdbcConnection) {
         this.jdbcConnection = jdbcConnection;
         this.mapper = new LocationWithOrderDataMapper();
@@ -33,17 +38,32 @@ public class SqliteGetAllLocationsRepository implements LocationsRepository {
 
     @Override
     public Deque<LocationWithOrderData> getAllLocations() {
-        DoubleEndedQueue<LocationWithOrderData> locations = new DoubleEndedQueue<>();
+        DoubleEndedQueue<LocationWithOrderData> locations = new DoubleEndedQueue<>(getRowCount());
         try (Connection connection = jdbcConnection.getConnection();
-             PreparedStatement statement = connection.prepareStatement(QRY_SELECT_ALL_LOCATIONS, ResultSet.TYPE_FORWARD_ONLY, ResultSet.CONCUR_READ_ONLY);
-             ResultSet resultSet = statement.executeQuery()) {
+             PreparedStatement statement = connection.prepareStatement(QRY_SELECT_ALL_LOCATIONS, ResultSet.TYPE_FORWARD_ONLY, ResultSet.CONCUR_READ_ONLY)) {
 
+            statement.setFetchSize(500);
+            ResultSet resultSet = statement.executeQuery();
             processResultSet(resultSet, locations);
 
         } catch (Exception e) {
             handleException(e);
         }
         return locations.getDeque();
+    }
+
+    private int getRowCount() {
+        try (Connection connection = jdbcConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(QRY_COUNT_ALL_LOCATIONS);
+             ResultSet resultSet = statement.executeQuery()) {
+
+            if (resultSet.next()) {
+                return resultSet.getInt(1);
+            }
+        } catch (SQLException e) {
+            handleException(e);
+        }
+        return 0;
     }
 
     private void processResultSet(ResultSet resultSet, DoubleEndedQueue<LocationWithOrderData> locations) throws SQLException {
@@ -59,6 +79,7 @@ public class SqliteGetAllLocationsRepository implements LocationsRepository {
     }
 
     private void handleException(Exception e) {
+        LOGGER.log(Level.SEVERE, "Could not retrieve locations from database", e);
         throw new LogLauncher("Could not retrieve locations from database", e, LOGGER, Level.SEVERE);
     }
 
