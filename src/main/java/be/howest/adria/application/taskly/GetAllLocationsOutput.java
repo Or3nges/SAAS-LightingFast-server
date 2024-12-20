@@ -1,18 +1,18 @@
 package be.howest.adria.application.taskly;
 
-import be.howest.adria.domain.LocationWithEndTime;
+import be.howest.adria.domain.LocationWithOrderData;
 
 import java.util.Deque;
 
 public class GetAllLocationsOutput {
 
-    private final Deque<LocationWithEndTime> locations;
+    private final Deque<LocationWithOrderData> locations;
 
-    public GetAllLocationsOutput(Deque<LocationWithEndTime> locations) {
+    public GetAllLocationsOutput(Deque<LocationWithOrderData> locations) {
         this.locations = locations;
     }
 
-    public Deque<LocationWithEndTime> getLocations() {
+    public Deque<LocationWithOrderData> getLocations() {
         return locations;
     }
 }

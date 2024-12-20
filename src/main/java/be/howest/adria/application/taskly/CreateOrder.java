@@ -37,21 +37,21 @@ public class CreateOrder implements UseCase<CreateOrderInput> {
             Subscription subscription = orderRepository.findSubscriptionByUserId(userId);
             if (subscription == null) {
                 LOGGER.log(Level.SEVERE, "User does not have a valid subscription: {0}", userId);
-                throw new OrderCreationException("User does not have a valid subscription");
+                throw new OrderCreationException(String.format("User %s does not have a valid subscription", userId));
             }
             LOGGER.log(Level.INFO, "Subscription found: {0}", subscription);
 
             validateOrder(input, subscription);
 
-        Order order = new Order(
-                new Location(input.getLatitude(), input.getLongitude()),
-                input.getIntensity(),
-                input.getStartTime(),
-                input.getEndTime(),
-                input.getRange(),
-                userId.toString()
-        );
-        LOGGER.log(Level.INFO, "Order created: {0}", order);
+            Order order = new Order(
+                    new Location(input.getLatitude(), input.getLongitude()),
+                    input.getIntensity(),
+                    input.getStartTime(),
+                    input.getEndTime(),
+                    input.getRange(),
+                    userId.toString()
+            );
+            LOGGER.log(Level.INFO, "Order created: {0}", order);
 
             orderRepository.save(order);
             LOGGER.log(Level.INFO, "Order saved to repository");
@@ -60,11 +60,9 @@ public class CreateOrder implements UseCase<CreateOrderInput> {
             outputPort.present(new CreateOrderOutput(String.valueOf(orderId)));
             LOGGER.log(Level.INFO, "CreateOrder execution completed for user ID: {0}", userId);
         } catch (OrderCreationException | IntensityException e) {
-            LOGGER.log(Level.SEVERE, "Error during CreateOrder execution: {0}", e.getMessage());
             outputPort.present(new CreateOrderOutput("Error: " + e.getMessage()));
             throw e;
-        } catch (Exception e) {
-            LOGGER.log(Level.SEVERE, "Unexpected error during CreateOrder execution: {0}", e.getMessage());
+        } catch (RuntimeException e) {
             throw new OrderCreationException("Failed to save order for user ID: " + userId, e);
         }
     }
@@ -73,27 +71,27 @@ public class CreateOrder implements UseCase<CreateOrderInput> {
         LOGGER.log(Level.INFO, "Validating intensity: {0}", intensity);
         if (!Intensity.isValidIntensity(intensity)) {
             LOGGER.log(Level.SEVERE, "Invalid intensity value: {0}", intensity);
-            throw new IntensityException("Invalid intensity value");
+            throw new IntensityException(String.format("Invalid intensity value: %d", intensity));
         }
 
         if (!Intensity.isWithinMaxIntensityForSubscription(intensity, subscription)) {
-            LOGGER.log(Level.SEVERE, "Intensity value {0} exceeds the maximum for subscription level {1}", new Object[]{intensity, subscription.getIntensity()});
-            throw new IntensityException("Intensity value exceeds the maximum for the specified level");
+            LOGGER.log(Level.SEVERE, "Intensity value {0} exceeds the maximum of {1}", new Object[]{intensity, subscription.getIntensity().getMaxPercentage()});
+            throw new IntensityException(String.format("Intensity value %d exceeds the maximum of %s", intensity, subscription.getIntensity().getMaxPercentage()));
         }
-        LOGGER.log(Level.INFO, "Intensity value is valid for subscription level: {0}", subscription.getIntensity());
+        LOGGER.log(Level.INFO, "Intensity value is valid for subscription level as: {0}", subscription.getIntensity().name());
     }
 
     private void validateOrder(CreateOrderInput input, Subscription subscription) {
         validateIntensity(input.getIntensity(), subscription);
 
         if (input.getRange() > subscription.getRange()) {
-            LOGGER.log(Level.SEVERE, "Range value {0} exceeds the maximum for subscription level {1}", new Object[]{input.getRange(), subscription.getRange()});
-            throw new OrderCreationException("Range value exceeds the maximum for the specified level");
+            LOGGER.log(Level.SEVERE, "Range value {0} exceeds the maximum of {1}", new Object[]{input.getRange(), subscription.getRange()});
+            throw new OrderCreationException(String.format("Range value %d exceeds the maximum of %d", input.getRange(), subscription.getRange()));
         }
 
         if (!subscription.isUnlimited() && input.getDuration() > subscription.getHours() * 3600) {
-            LOGGER.log(Level.SEVERE, "Duration value {0} exceeds the maximum for subscription level {1}", new Object[]{input.getDuration(), subscription.getHours()});
-            throw new OrderCreationException("Duration value exceeds the maximum for the specified level");
+            LOGGER.log(Level.SEVERE, "Duration value {0} exceeds the maximum of {1} seconds", new Object[]{input.getDuration(), subscription.getHours() * 3600});
+            throw new OrderCreationException(String.format("Duration value %d exceeds the maximum of %d seconds", input.getDuration(), subscription.getHours() * 3600));
         }
     }
 }

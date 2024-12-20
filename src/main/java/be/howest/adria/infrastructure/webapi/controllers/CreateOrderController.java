@@ -43,7 +43,6 @@ public class CreateOrderController implements Controller<Request> {
                 new Object[]{latitude, longitude, range, intensity, userId, duration});
 
         LocalDateTime startDateTime = LocalDateTime.now();
-        LocalDateTime endDateTime = startDateTime.plusMinutes(duration);
 
         CreateOrderInput input = new CreateOrderInput(userId, latitude, longitude, intensity, startDateTime, range, duration);
         try {

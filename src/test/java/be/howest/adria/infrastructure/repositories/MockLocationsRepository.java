@@ -1,20 +1,20 @@
 package be.howest.adria.infrastructure.repositories;
 
 import be.howest.adria.application.contracts.repositories.LocationsRepository;
-import be.howest.adria.domain.LocationWithEndTime;
+import be.howest.adria.domain.LocationWithOrderData;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
 
 public class MockLocationsRepository implements LocationsRepository {
-    private final Deque<LocationWithEndTime> locations = new ArrayDeque<>();
+    private final Deque<LocationWithOrderData> locations = new ArrayDeque<>();
 
     @Override
-    public Deque<LocationWithEndTime> getAllLocations() {
+    public Deque<LocationWithOrderData> getAllLocations() {
         return new ArrayDeque<>(locations);
     }
 
-    public void addLocation(LocationWithEndTime location) {
+    public void addLocation(LocationWithOrderData location) {
         locations.add(location);
     }
 }

@@ -4,15 +4,20 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 
 public class DoubleEndedQueue<T> {
+    private static final int DEFAULT_INITIAL_CAPACITY = 16;
     private final Deque<T> deque;
 
-    public DoubleEndedQueue() {
-        this.deque = new ArrayDeque<>();
+    public DoubleEndedQueue(int initialCapacity) {
+        this.deque = new ArrayDeque<>(initialCapacity);
     }
 
-    public void addBothSides(T element1, T element2) {
-        deque.addFirst(element1);
-        deque.addLast(element2);
+    public DoubleEndedQueue() {
+        this(DEFAULT_INITIAL_CAPACITY);
+    }
+
+    public void addBothSides(T first, T second) {
+        deque.addFirst(first);
+        deque.addLast(second);
     }
 
     public Deque<T> getDeque() {
