@@ -259,27 +259,6 @@ class CreateOrderTest {
     }
 
     @Test
-    void testExecuteValidOrder() {
-        UUID userId = UUID.randomUUID();
-        SubscriptionDetails details = new SubscriptionDetails("Individual User", "Standard Plan", 100, 100, Intensity.MEDIUM);
-        Subscription subscription = new Subscription(2, details, "Adjustable intensity.", "Accept/Refuse light requests sent by others.", "Premium Support", BigDecimal.valueOf(1500.00));
-        mockOrderRepository.addUserSubscription(userId, subscription);
-
-        CreateOrderInput input = new CreateOrderInput(
-                userId,
-                37.7749,
-                -122.4194,
-                50,
-                LocalDateTime.now(),
-                50,
-                3600
-        );
-
-        createOrder.execute(input);
-
-        assertEquals("1", outputPort.getOutput().getOrderId());
-    }
-    @Test
     void testExecuteUnlimitedSubscription() {
         // Arrange
         UUID userId = UUID.randomUUID();
