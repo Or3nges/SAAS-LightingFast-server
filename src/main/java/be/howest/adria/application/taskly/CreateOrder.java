@@ -8,7 +8,6 @@ import be.howest.adria.domain.Order;
 import be.howest.adria.domain.Subscription;
 import be.howest.adria.domain.Intensity;
 import be.howest.adria.infrastructure.shared.utils.IntensityException;
-import be.howest.adria.infrastructure.shared.utils.LogLauncher;
 import be.howest.adria.infrastructure.shared.utils.OrderCreationException;
 
 import java.util.UUID;
@@ -62,9 +61,9 @@ public class CreateOrder implements UseCase<CreateOrderInput> {
             LOGGER.log(Level.INFO, "CreateOrder execution completed for user ID: {0}", userId);
         } catch (OrderCreationException | IntensityException e) {
             outputPort.present(new CreateOrderOutput("Error: " + e.getMessage()));
-            throw new LogLauncher("Error during CreateOrder execution", e, LOGGER, Level.SEVERE);
-        } catch (Exception e) {
-            throw new LogLauncher("Unexpected error during CreateOrder execution", e, LOGGER, Level.SEVERE);
+            throw e;
+        } catch (RuntimeException e) {
+            throw new OrderCreationException("Failed to save order for user ID: " + userId, e);
         }
     }
 
@@ -86,13 +85,13 @@ public class CreateOrder implements UseCase<CreateOrderInput> {
         validateIntensity(input.getIntensity(), subscription);
 
         if (input.getRange() > subscription.getRange()) {
-            LOGGER.log(Level.SEVERE, "Range value {0} exceeds the maximum for of {1}", new Object[]{input.getRange(), subscription.getRange()});
+            LOGGER.log(Level.SEVERE, "Range value {0} exceeds the maximum of {1}", new Object[]{input.getRange(), subscription.getRange()});
             throw new OrderCreationException(String.format("Range value %d exceeds the maximum of %d", input.getRange(), subscription.getRange()));
         }
 
         if (!subscription.isUnlimited() && input.getDuration() > subscription.getHours() * 3600) {
-            LOGGER.log(Level.SEVERE, "Duration value {0} minutes exceeds the maximum of {1}", new Object[]{input.getDuration(), subscription.getHours()});
-            throw new OrderCreationException(String.format("Duration value %d exceeds the maximum of %d hours", input.getDuration(), subscription.getHours()));
+            LOGGER.log(Level.SEVERE, "Duration value {0} exceeds the maximum of {1} seconds", new Object[]{input.getDuration(), subscription.getHours() * 3600});
+            throw new OrderCreationException(String.format("Duration value %d exceeds the maximum of %d seconds", input.getDuration(), subscription.getHours() * 3600));
         }
     }
 }
