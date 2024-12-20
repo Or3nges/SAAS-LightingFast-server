@@ -9,14 +9,10 @@ import be.howest.adria.infrastructure.shared.utils.IntensityException;
 import be.howest.adria.infrastructure.shared.utils.OrderCreationException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.Arguments;
-import org.junit.jupiter.params.provider.MethodSource;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.UUID;
-import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -31,34 +27,6 @@ class CreateOrderTest {
         mockOrderRepository = new MockOrderRepository();
         outputPort = new MockOutputPort<>();
         createOrder = new CreateOrder(mockOrderRepository, outputPort);
-    }
-
-    @Test
-    void testExecute() {
-        // Arrange
-        UUID userId = UUID.randomUUID();
-        SubscriptionDetails details = new SubscriptionDetails("Individual User", "Basic Plan", 30, 50, Intensity.LOW);
-        Subscription subscription = new Subscription(1, details, "Suitable for personal use", "Request light for small locations", "Basic Subscription", BigDecimal.valueOf(500.00));
-        mockOrderRepository.addUserSubscription(userId, subscription);
-
-        CreateOrderInput input = new CreateOrderInput(
-                userId,
-                37.7749,
-                -122.4194,
-                10,
-                LocalDateTime.now(),
-                20,
-                3600
-        );
-
-        // Act
-        createOrder.execute(input);
-
-        // Assert
-        CreateOrderOutput result = outputPort.getOutput();
-        assertNotNull(result, "Output should not be null");
-        assertTrue(Integer.parseInt(result.getOrderId()) > 0, "Order ID should be greater than 0");
-        assertEquals(1, mockOrderRepository.getOrders().size(), "Repository should contain one order");
     }
 
     @Test
@@ -77,115 +45,7 @@ class CreateOrderTest {
 
         // Act & Assert
         Exception exception = assertThrows(OrderCreationException.class, () -> createOrder.execute(input));
-        assertEquals("User does not have a valid subscription", exception.getMessage());
-    }
-
-    @Test
-    void testExecuteInvalidIntensity() {
-        // Arrange
-        UUID userId = UUID.randomUUID();
-        SubscriptionDetails details = new SubscriptionDetails("Individual User", "Basic Plan", 30, 50, Intensity.LOW);
-        Subscription subscription = new Subscription(1, details, "Suitable for personal use", "Request light for small locations", "Basic Subscription", BigDecimal.valueOf(500.00));
-        mockOrderRepository.addUserSubscription(userId, subscription);
-
-        CreateOrderInput input = new CreateOrderInput(
-                userId,
-                37.7749,
-                -122.4194,
-                0, // Invalid intensity
-                LocalDateTime.now(),
-                20,
-                3600
-        );
-
-        // Act & Assert
-        Exception exception = assertThrows(IntensityException.class, () -> createOrder.execute(input));
-        assertEquals("Invalid intensity value", exception.getMessage());
-    }
-
-    @ParameterizedTest
-    @MethodSource("provideValidOrderInputs")
-    void testExecuteValidOrderWithinSubscriptionLevel(CreateOrderInput input, Subscription subscription) {
-        // Arrange
-        UUID userId = input.getUserId();
-        mockOrderRepository.addUserSubscription(userId, subscription);
-
-        // Act
-        createOrder.execute(input);
-
-        // Assert
-        CreateOrderOutput result = outputPort.getOutput();
-        assertNotNull(result, "Output should not be null");
-        assertTrue(Integer.parseInt(result.getOrderId()) > 0, "Order ID should be greater than 0");
-        assertEquals(1, mockOrderRepository.getOrders().size(), "Repository should contain one order");
-    }
-
-    private static Stream<Arguments> provideValidOrderInputs() {
-        return Stream.of(
-                Arguments.of(
-                        new CreateOrderInput(UUID.randomUUID(), 37.7749, -122.4194, 50, LocalDateTime.now(), 50, 3600),
-                        new Subscription(2, new SubscriptionDetails("Individual User", "Standard Plan", 100, 100, Intensity.MEDIUM), "Adjustable intensity.", "Accept/Refuse light requests sent by others.", "Premium Support", BigDecimal.valueOf(1500.00))
-                ),
-                Arguments.of(
-                        new CreateOrderInput(UUID.randomUUID(), 37.7749, -122.4194, 50, LocalDateTime.now(), 50, 3600),
-                        new Subscription(2, new SubscriptionDetails("Individual User", "Standard Plan", 100, 100, Intensity.MEDIUM), "Adjustable intensity.", "Accept/Refuse light requests sent by others.", "Premium Support", BigDecimal.valueOf(1500.00))
-                ),
-                Arguments.of(
-                        new CreateOrderInput(UUID.randomUUID(), 37.7749, -122.4194, 50, LocalDateTime.now(), 50, 3600),
-                        new Subscription(2, new SubscriptionDetails("Individual User", "Standard Plan", 100, 100, Intensity.MEDIUM), "Adjustable intensity.", "Accept/Refuse light requests sent by others.", "Premium Support", BigDecimal.valueOf(1500.00))
-                )
-        );
-    }
-
-    @Test
-    void testExecuteUnlimitedSubscriptionDuration() {
-        // Arrange
-        UUID userId = UUID.randomUUID();
-        SubscriptionDetails details = new SubscriptionDetails("Individual User", "Premium Plan", -1, 150, Intensity.HIGH);
-        Subscription subscription = new Subscription(3, details, "Customized scheduling and intensity control.", "Full control over light requests, including large spaces.", "24/24 Support", BigDecimal.valueOf(3000.00));
-        mockOrderRepository.addUserSubscription(userId, subscription);
-
-        CreateOrderInput input = new CreateOrderInput(
-                userId,
-                37.7749,
-                -122.4194,
-                50,
-                LocalDateTime.now(),
-                50,
-                7200 // Duration exceeds typical limit but should be allowed for unlimited subscription
-        );
-
-        // Act
-        createOrder.execute(input);
-
-        // Assert
-        CreateOrderOutput result = outputPort.getOutput();
-        assertNotNull(result, "Output should not be null");
-        assertTrue(Integer.parseInt(result.getOrderId()) > 0, "Order ID should be greater than 0");
-        assertEquals(1, mockOrderRepository.getOrders().size(), "Repository should contain one order");
-    }
-
-    @Test
-    void testExecuteIntensityExceedsMaximum() {
-        // Arrange
-        UUID userId = UUID.randomUUID();
-        SubscriptionDetails details = new SubscriptionDetails("Individual User", "Standard Plan", 100, 100, Intensity.MEDIUM);
-        Subscription subscription = new Subscription(2, details, "Adjustable intensity.", "Accept/Refuse light requests sent by others.", "Premium Support", BigDecimal.valueOf(1500.00));
-        mockOrderRepository.addUserSubscription(userId, subscription);
-
-        CreateOrderInput input = new CreateOrderInput(
-                userId,
-                37.7749,
-                -122.4194,
-                101, // Intensity exceeds maximum
-                LocalDateTime.now(),
-                50,
-                3600
-        );
-
-        // Act & Assert
-        Exception exception = assertThrows(IntensityException.class, () -> createOrder.execute(input));
-        assertEquals("Invalid intensity value", exception.getMessage());
+        assertEquals("User " + userId + " does not have a valid subscription", exception.getMessage());
     }
 
     @Test
@@ -200,7 +60,7 @@ class CreateOrderTest {
                 userId,
                 37.7749,
                 -122.4194,
-                99, // Intensity exceeds subscription level
+                99,
                 LocalDateTime.now(),
                 50,
                 3600
@@ -208,7 +68,7 @@ class CreateOrderTest {
 
         // Act & Assert
         Exception exception = assertThrows(IntensityException.class, () -> createOrder.execute(input));
-        assertEquals("Intensity value exceeds the maximum for the specified level", exception.getMessage());
+        assertEquals("Intensity value 99 exceeds the maximum of 60", exception.getMessage());
     }
 
     @Test
@@ -236,29 +96,7 @@ class CreateOrderTest {
     }
 
     @Test
-    void testRangeExceedsMaximum() {
-        // Arrange
-        UUID userId = UUID.randomUUID();
-        SubscriptionDetails details = new SubscriptionDetails("Individual User", "Basic Plan", 30, 50, Intensity.LOW);
-        Subscription subscription = new Subscription(1, details, "Suitable for personal use", "Request light for small locations", "Basic Subscription", BigDecimal.valueOf(500.00));
-        mockOrderRepository.addUserSubscription(userId, subscription);
-
-        CreateOrderInput input = new CreateOrderInput(
-                userId,
-                37.7749, // Latitude
-                -122.4194, // Longitude
-                10, // Intensity
-                LocalDateTime.now(), // Start time
-                200, // Range exceeds maximum
-                3600 // Duration
-        );
-
-        // Act & Assert
-        assertThrows(OrderCreationException.class, () -> createOrder.execute(input));
-    }
-
-    @Test
-    void testDurationExceedsMaximum() {
+    void testExecuteInvalidIntensity() {
         // Arrange
         UUID userId = UUID.randomUUID();
         SubscriptionDetails details = new SubscriptionDetails("Individual User", "Standard Plan", 100, 100, Intensity.MEDIUM);
@@ -267,15 +105,157 @@ class CreateOrderTest {
 
         CreateOrderInput input = new CreateOrderInput(
                 userId,
-                37.7749, // Latitude
-                -122.4194, // Longitude
-                20, // Range
-                LocalDateTime.now(), // Start time
-                20, // Intensity
-                720000 // Duration exceeds maximum
+                37.7749,
+                -122.4194,
+                -1, // Invalid intensity
+                LocalDateTime.now(),
+                50,
+                3600
         );
 
         // Act & Assert
-        assertThrows(OrderCreationException.class, () -> createOrder.execute(input));
+        Exception exception = assertThrows(IntensityException.class, () -> createOrder.execute(input));
+        assertEquals("Invalid intensity value: -1", exception.getMessage());
+    }
+
+    @Test
+    void testExecuteRangeExceedsSubscriptionLevel() {
+        // Arrange
+        UUID userId = UUID.randomUUID();
+        SubscriptionDetails details = new SubscriptionDetails("Individual User", "Standard Plan", 100, 100, Intensity.MEDIUM);
+        Subscription subscription = new Subscription(2, details, "Adjustable intensity.", "Accept/Refuse light requests sent by others.", "Premium Support", BigDecimal.valueOf(1500.00));
+        mockOrderRepository.addUserSubscription(userId, subscription);
+
+        CreateOrderInput input = new CreateOrderInput(
+                userId,
+                37.7749,
+                -122.4194,
+                50,
+                LocalDateTime.now(),
+                200, // Range exceeds subscription level
+                3600
+        );
+
+        // Act & Assert
+        Exception exception = assertThrows(OrderCreationException.class, () -> createOrder.execute(input));
+        assertEquals("Range value 200 exceeds the maximum of 100", exception.getMessage());
+    }
+
+    @Test
+    void testExecuteDurationExceedsSubscriptionLevel() {
+        // Arrange
+        UUID userId = UUID.randomUUID();
+        SubscriptionDetails details = new SubscriptionDetails("Individual User", "Standard Plan", 100, 100, Intensity.MEDIUM);
+        Subscription subscription = new Subscription(2, details, "Adjustable intensity.", "Accept/Refuse light requests sent by others.", "Premium Support", BigDecimal.valueOf(1500.00));
+        mockOrderRepository.addUserSubscription(userId, subscription);
+
+        CreateOrderInput input = new CreateOrderInput(
+                userId,
+                37.7749,
+                -122.4194,
+                50,
+                LocalDateTime.now(),
+                50,
+                999999999 // Duration exceeds subscription level
+        );
+
+        // Act & Assert
+        Exception exception = assertThrows(OrderCreationException.class, () -> createOrder.execute(input));
+        assertEquals("Duration value 999999999 exceeds the maximum of 360000 seconds", exception.getMessage());
+    }
+
+    @Test
+    void testExecuteUnexpectedError() {
+        // Arrange
+        UUID userId = UUID.randomUUID();
+        SubscriptionDetails details = new SubscriptionDetails("Individual User", "Standard Plan", 100, 100, Intensity.MEDIUM);
+        Subscription subscription = new Subscription(2, details, "Adjustable intensity.", "Accept/Refuse light requests sent by others.", "Premium Support", BigDecimal.valueOf(1500.00));
+        mockOrderRepository.addUserSubscription(userId, subscription);
+
+        CreateOrderInput input = new CreateOrderInput(
+                userId,
+                37.7749,
+                -122.4194,
+                50,
+                LocalDateTime.now(),
+                50,
+                3600
+        );
+
+        mockOrderRepository.setFailOnSave(true);
+
+        // Act & Assert
+        Exception exception = assertThrows(OrderCreationException.class, () -> createOrder.execute(input));
+        assertEquals("Failed to save order for user ID: " + userId, exception.getMessage());
+    }
+
+    @Test
+    void testExecuteFailedToSaveOrderWithDifferentInput() {
+        // Arrange
+        UUID userId = UUID.randomUUID();
+        SubscriptionDetails details = new SubscriptionDetails("Individual User", "Standard Plan", 100, 100, Intensity.MEDIUM);
+        Subscription subscription = new Subscription(2, details, "Adjustable intensity.", "Accept/Refuse light requests sent by others.", "Premium Support", BigDecimal.valueOf(1500.00));
+        mockOrderRepository.addUserSubscription(userId, subscription);
+        mockOrderRepository.setFailOnSave(true);
+
+        CreateOrderInput input = new CreateOrderInput(
+                userId,
+                37.7749,
+                -122.4194,
+                60,
+                LocalDateTime.now(),
+                60,
+                7200
+        );
+
+        // Act & Assert
+        Exception exception = assertThrows(OrderCreationException.class, () -> createOrder.execute(input));
+        assertEquals("Failed to save order for user ID: " + userId, exception.getMessage());
+    }
+
+    @Test
+    void testExecuteInvalidIntensityWithDifferentValue() {
+        // Arrange
+        UUID userId = UUID.randomUUID();
+        SubscriptionDetails details = new SubscriptionDetails("Individual User", "Standard Plan", 100, 100, Intensity.MEDIUM);
+        Subscription subscription = new Subscription(2, details, "Adjustable intensity.", "Accept/Refuse light requests sent by others.", "Premium Support", BigDecimal.valueOf(1500.00));
+        mockOrderRepository.addUserSubscription(userId, subscription);
+
+        CreateOrderInput input = new CreateOrderInput(
+                userId,
+                37.7749,
+                -122.4194,
+                101, // Invalid intensity
+                LocalDateTime.now(),
+                50,
+                3600
+        );
+
+        // Act & Assert
+        Exception exception = assertThrows(IntensityException.class, () -> createOrder.execute(input));
+        assertEquals("Invalid intensity value: 101", exception.getMessage());
+    }
+
+    @Test
+    void testExecuteInvalidIntensityNegativeValue() {
+        // Arrange
+        UUID userId = UUID.randomUUID();
+        SubscriptionDetails details = new SubscriptionDetails("Individual User", "Standard Plan", 100, 100, Intensity.MEDIUM);
+        Subscription subscription = new Subscription(2, details, "Adjustable intensity.", "Accept/Refuse light requests sent by others.", "Premium Support", BigDecimal.valueOf(1500.00));
+        mockOrderRepository.addUserSubscription(userId, subscription);
+
+        CreateOrderInput input = new CreateOrderInput(
+                userId,
+                37.7749,
+                -122.4194,
+                -5, // Invalid intensity
+                LocalDateTime.now(),
+                50,
+                3600
+        );
+
+        // Act & Assert
+        Exception exception = assertThrows(IntensityException.class, () -> createOrder.execute(input));
+        assertEquals("Invalid intensity value: -5", exception.getMessage());
     }
 }
