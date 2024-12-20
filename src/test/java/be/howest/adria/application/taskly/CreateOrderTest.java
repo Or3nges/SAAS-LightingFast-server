@@ -277,7 +277,6 @@ class CreateOrderTest {
 
         createOrder.execute(input);
 
-        // Check that the output port received the correct order ID
         assertEquals("1", outputPort.getOutput().getOrderId());
     }
 }
