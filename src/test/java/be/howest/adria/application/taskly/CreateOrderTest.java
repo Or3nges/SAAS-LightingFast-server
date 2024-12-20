@@ -279,4 +279,39 @@ class CreateOrderTest {
 
         assertEquals("1", outputPort.getOutput().getOrderId());
     }
+    @Test
+    void testExecuteUnlimitedSubscription() {
+        // Arrange
+        UUID userId = UUID.randomUUID();
+        SubscriptionDetails details = new SubscriptionDetails("Individual User", "Unlimited Plan", 100, 100, Intensity.HIGH);
+        Subscription subscription = new Subscription(
+                Integer.MAX_VALUE,
+                details,
+                "Unlimited usage",
+                "No restrictions",
+                "Full support",
+                BigDecimal.valueOf(3000.00)
+        ) {
+            @Override
+            public boolean isUnlimited() {
+                return true; // Simulate unlimited subscription
+            }
+        };
+        mockOrderRepository.addUserSubscription(userId, subscription);
+
+        CreateOrderInput input = new CreateOrderInput(
+                userId,
+                37.7749,
+                -122.4194,
+                50,
+                LocalDateTime.now(),
+                50,
+                999999999
+        );
+
+        // Act & Assert
+        assertDoesNotThrow(() -> createOrder.execute(input), "Unlimited subscriptions should bypass duration check");
+        assertEquals("1", outputPort.getOutput().getOrderId(), "Order ID should be generated successfully");
+    }
+
 }
