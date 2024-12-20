@@ -88,7 +88,26 @@ class CreateOrderTest {
         Exception exception = assertThrows(OrderCreationException.class, () -> createOrder.execute(input));
         assertEquals("Failed to save order for user ID: " + userId, exception.getMessage());
     }
+    @Test
+    void testExecuteOrderSuccessfullyCreated() {
+        UUID userId = UUID.randomUUID();
+        SubscriptionDetails details = new SubscriptionDetails("Individual User", "Standard Plan", 100, 100, Intensity.MEDIUM);
+        Subscription subscription = new Subscription(2, details, "Adjustable intensity.", "Accept/Refuse light requests sent by others.", "Premium Support", BigDecimal.valueOf(1500.00));
+        mockOrderRepository.addUserSubscription(userId, subscription);
 
+        CreateOrderInput input = new CreateOrderInput(
+                userId,
+                37.7749,
+                -122.4194,
+                50,
+                LocalDateTime.now(),
+                50,
+                3600
+        );
+
+        createOrder.execute(input);
+        assertEquals("1", outputPort.getOutput().getOrderId());
+    }
     @Test
     void testExecuteInvalidIntensity() {
         UUID userId = UUID.randomUUID();
@@ -237,5 +256,28 @@ class CreateOrderTest {
 
         Exception exception = assertThrows(IntensityException.class, () -> createOrder.execute(input));
         assertEquals("Invalid intensity value: -5", exception.getMessage());
+    }
+
+    @Test
+    void testExecuteValidOrder() {
+        UUID userId = UUID.randomUUID();
+        SubscriptionDetails details = new SubscriptionDetails("Individual User", "Standard Plan", 100, 100, Intensity.MEDIUM);
+        Subscription subscription = new Subscription(2, details, "Adjustable intensity.", "Accept/Refuse light requests sent by others.", "Premium Support", BigDecimal.valueOf(1500.00));
+        mockOrderRepository.addUserSubscription(userId, subscription);
+
+        CreateOrderInput input = new CreateOrderInput(
+                userId,
+                37.7749,
+                -122.4194,
+                50,
+                LocalDateTime.now(),
+                50,
+                3600
+        );
+
+        createOrder.execute(input);
+
+        // Check that the output port received the correct order ID
+        assertEquals("1", outputPort.getOutput().getOrderId());
     }
 }
